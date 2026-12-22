@@ -86,10 +86,15 @@ def dhcp6_option(opt_type, data):
 def dhcp6_msg(msg_type, txid, options):
     return bytes([msg_type]) + txid[:3] + options
 
+_server_duid_cache = None
 def server_duid():
-    return (b'\x00\x01\x00\x01'
-            b'\x18\x00\x05\x00'
-            b'\xDE\xAD\xBE\xEF\xCA\xFE')
+    global _server_duid_cache
+    if _server_duid_cache is None:
+        import random
+        mac = get_mac_address()
+        ts = struct.pack('>I', random.randint(0x50000000, 0x6FFFFFFF))
+        _server_duid_cache = b'\x00\x01\x00\x01' + ts + mac
+    return _server_duid_cache
 
 def parse_dhcp6(data):
     if len(data) < 4:
