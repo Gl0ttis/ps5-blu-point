@@ -523,9 +523,9 @@ def derive_N(addr, pref, valid, fw):
     n_lo, n_hi = fw['n_range']
 
     if N % fw['n_align'] != 0:
-        vprint(f'  [LEAK] REJECT: N=0x{N:x} not aligned to 0x{fw["n_align"]:x} '
-               f'(N % align = 0x{N % fw["n_align"]:x})')
-        return None
+        raw_N = N
+        N = N - (N % fw['n_align'])
+        vprint(f'  [LEAK] NOTE: unaligned leak 0x{raw_N:x}; snapped down to 0x{N:x}')
     if not (n_lo <= N <= n_hi):
         vprint(f'  [LEAK] REJECT: N=0x{N:x} outside expected range '
                f'[0x{n_lo:x}, 0x{n_hi:x}]')
