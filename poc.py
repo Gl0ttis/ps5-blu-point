@@ -385,6 +385,13 @@ def send_ra():
 
 
 def send_pkt(sock, pkt, dst, ifidx):
+    if IS_WINDOWS:
+        try:
+            sock.sendto(pkt, ('ff02::1', DHCP6_CLIENT_PORT, 0, ifidx))
+            vprint(f'  [SEND] {len(pkt)}B → [ff02::1]:{DHCP6_CLIENT_PORT}%{ifidx} (multicast)')
+        except OSError as e:
+            print(f'[!] Send failed: {e}')
+        return
     try:
         sock.sendto(pkt, (dst, DHCP6_CLIENT_PORT, 0, ifidx))
         vprint(f'  [SEND] {len(pkt)}B → [{dst}]:{DHCP6_CLIENT_PORT}%{ifidx}')
