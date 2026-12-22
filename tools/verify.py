@@ -180,7 +180,9 @@ def _parse_jmprel(data, segs):
     jf, sf, tf = v2f(jmprel_va), v2f(symtab_va), v2f(strtab_va)
     if not all([jf, sf, tf]): return {}
     result = {}
+    got_to_nid = {}
     for i in range(0, jmprel_sz, 24):
+        r_offset = struct.unpack_from('<Q', data, jf + i)[0]
         r_info = struct.unpack_from('<Q', data, jf + i + 8)[0]
         sym_idx = r_info >> 32
         st_name = struct.unpack_from('<I', data, sf + sym_idx * 24)[0]
@@ -189,7 +191,8 @@ def _parse_jmprel(data, segs):
         name = data[noff:end].decode('ascii', errors='replace')
         nid = name.split('#')[0]
         result[i // 24] = nid
-    return result
+        got_to_nid[r_offset] = nid
+    return result, got_to_nid
 
 
 def verify_nids(fw):
@@ -222,7 +225,7 @@ def verify_nids(fw):
     if os.path.exists(sn_path):
         sn_data, sn_segs = read_elf(sn_path)
         if sn_data:
-            jmprel = _parse_jmprel(sn_data, sn_segs)
+            jmprel, got_to_nid = _parse_jmprel(sn_data, sn_segs)
             for plt_key, expected_nid in PLT_NID_EXPECTED.items():
                 addr = sn.get(plt_key)
                 if addr is None: continue
@@ -233,6 +236,19 @@ def verify_nids(fw):
                 if actual_nid is None: continue
                 if actual_nid in expected_nid: p += 1
                 else: f += 1; fails.append(f'SN {plt_key}: NID {actual_nid} != expected {expected_nid}')
+
+            GOT_NID_EXPECTED = {
+                'got_memset': '8zTFvBIAIN8',
+                'got_close':  'NNtFaKJbPt0',
+            }
+            for got_key, expected_nid in GOT_NID_EXPECTED.items():
+                got_addr = sn.get(got_key)
+                if got_addr is None: continue
+                actual_nid = got_to_nid.get(got_addr)
+                if actual_nid is None:
+                    f += 1; fails.append(f'SN {got_key} @ 0x{got_addr:X}: no JMPREL entry at this GOT address')
+                elif actual_nid == expected_nid: p += 1
+                else: f += 1; fails.append(f'SN {got_key} @ 0x{got_addr:X}: NID {actual_nid} != expected {expected_nid}')
 
     # SCENET sendnotif check: must call sceKernelSendNotificationRequest
     # Verify by checking that the function at sendnotif references the PLT
