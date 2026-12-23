@@ -22,11 +22,13 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 
 | Range | Versions | Chain | Hardware-confirmed |
 |-------|----------|-------|--------------------|
+| **2.00–3.21** | 7 versions (w/ SPRXs) | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
+| **4.00–4.02** | 2 versions | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
 | **4.03–5.50** | 7 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.40, 7.61 |
 | **8.00–13.60** | 24 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
 | **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
-| 14.22–14.23 | — | Vulns confirmed, offsets not derived | — |
+| 14.10–14.23 | — | Vulns confirmed, offsets not derived | — |
 | 14.40 | — | **Unknown** | Needs vuln test to determine if patched |
 | **14.42+** | — | **Patched** | OOB read and stack overflow both fixed |
 
