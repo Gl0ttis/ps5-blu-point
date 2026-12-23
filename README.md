@@ -20,18 +20,19 @@ Three chained bugs in `libSceNet.sprx`:
 
 All three vulnerabilities confirmed present via static analysis (MOVBE cluster + unlink pattern + IA_NA parsing) in every libSceNet binary from **4.03 through 13.60**.
 
-| Range | Versions | Chain | Notes |
-|-------|----------|-------|-------|
-| **8.00–13.60** | 24 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | Live-tested on 13.20. Native `pop rdx` + LK R8 JOP |
-| **7.00–7.61** | 6 versions | **Full jailbreak** (via LC R8 JOP fallback) | `mov r8,rbx;call rax` from libSceLibcInternal. Needs live test |
-| **4.03–6.50** | 12 versions | **DHCPv6 RCE + KASLR leak** | No upstream relapse OID offsets. 4.xx/5.xx use `mov rdx,rsi` fallback (no native `pop rdx`) |
-| **14.00** | 1 version | **DHCPv6 RCE** (userland PoC, hardware-confirmed) | Notification RCE live-tested on retail. Relapse patched on 14.00 — userland chain only |
+| Range | Versions | Chain | Hardware-confirmed |
+|-------|----------|-------|--------------------|
+| **4.03–5.50** | 7 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
+| **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.40, 7.61 |
+| **8.00–13.60** | 24 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
+| **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
 | 14.22–14.23 | — | Vulns confirmed, offsets not derived | — |
+| 14.40 | — | **Unknown** | Needs vuln test to determine if patched |
 | **14.42+** | — | **Patched** | OOB read and stack overflow both fixed |
 
-44 firmware versions in `offsets.py`. 42 pass automated ROP chain replay with syscall argument validation (13.40/13.42 lack SPRX dumps).
+44 firmware versions in `offsets.py` with userland offsets; 44 with relapse kernel offsets (4.03–13.60). All 42 with SPRX dumps pass automated ROP chain replay with full syscall argument validation, GOT resolution, and NID verification (13.40/13.42 lack SPRX dumps).
 
-No SPRX dumps available for 3.xx, 4.00, or 4.02 — KERNEL entries exist for those versions if the libraries are sourced later.
+No SPRX dumps available for 3.00, 3.10, 3.20, 4.00, or 4.02 — KERNEL entries exist for those versions if the userland libraries are sourced later.
 
 ## Network Setup
 
@@ -76,8 +77,8 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
 | `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, kexp + elfldr) |
-| `tools/verify_offsets.py` | Offline byte-pattern verification of all offsets against raw SPRX files |
-| `tools/replay_chain.py` | ROP chain replay in Unicorn with syscall argument validation and fd tracking |
+| `tools/verify.py` | Unified offset verification: NID resolution, byte patterns, chain structure, Unicorn emulation |
+| `tools/replay_chain.py` | ROP chain replay in Unicorn with GOT resolution, syscall hooks, and fd tracking |
 | `external/` | Third-party payloads: [kexp](https://github.com/ufm42/kexp), [elfldr](https://github.com/ps5-payload-dev/elfldr), post-escalation shellcode |
 
 ## Usage
@@ -109,7 +110,7 @@ Then trigger **"Test Internet Connection"** on the PS5.
 Displays an attacker-controlled notification on the PS5 screen.
 
 ```bash
-# Linux (auto-detects firmware, or specify)
+# Linux (defaults to 13.20, or specify firmware)
 sudo python3 poc.py --iface eth0
 sudo python3 poc.py --iface eth0 --firmware 12.70
 
@@ -124,7 +125,7 @@ Then trigger **"Test Internet Connection"** on the PS5.
 Runs the complete chain: ASLR bypass, code execution, KASLR leak, kernel privilege escalation, jailbreak payload delivery.
 
 ```bash
-# Linux (auto-detects firmware)
+# Linux (defaults to 13.20, specify --firmware for others)
 sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --payload relapse
 
 # Specify firmware explicitly

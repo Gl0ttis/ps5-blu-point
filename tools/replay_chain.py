@@ -794,10 +794,7 @@ def test_firmware(fw, verbose=False):
     import exploit as _exploit
     _exploit._load_exploit_offsets(fw)
     lc = get_fw(LC_GADGETS, fw)
-    has_pop_rdx = lc.get('pop_rdx') is not None
-    if not has_pop_rdx:
-        print(f'    SKIP tcp_pivot (no pop_rdx — 4.xx/5.xx use mov_rdx_rsi fallback)')
-    else:
+    if True:
         DS_OFF = 0x300
         cid = b'\x00\x01\x00\x01' + b'\x00' * 10
         iaid = struct.pack('>I', 1)
