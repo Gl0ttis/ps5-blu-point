@@ -22,7 +22,7 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 
 | Range | Versions | Chain | Hardware-confirmed |
 |-------|----------|-------|--------------------|
-| **2.00–3.21** | 7 versions (w/ SPRXs) | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
+| **2.00–3.21** | 7 versions | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
 | **4.00–4.02** | 2 versions | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
 | **4.03–5.50** | 7 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.40, 7.61 |
@@ -34,7 +34,7 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 
 44 firmware versions in `offsets.py` with userland offsets; 44 with relapse kernel offsets (4.03–13.60). All 42 with SPRX dumps pass automated ROP chain replay with full syscall argument validation, GOT resolution, and NID verification (13.40/13.42 lack SPRX dumps).
 
-No SPRX dumps available for 3.00, 3.10, 3.20, 4.00, or 4.02 — KERNEL entries exist for those versions if the userland libraries are sourced later.
+Vulnerabilities confirmed via Ghidra static analysis on 2.00, 2.30, 2.50, 3.00–3.21, 4.00, and 4.02 — userland and kernel offsets pending. 2.20, 2.25, 2.26 have kernel dumps only (no userland libraries available).
 
 ## Network Setup
 
