@@ -167,6 +167,7 @@ Use the `InterfaceIndex` value with `--ifindex`.
 - [kexp](https://github.com/ufm42/kexp) kernel exploit payload by ufm42
 - [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by ps5-payload-dev
 - [Dr.Yenyen](https://github.com/DrYenyen) for domain knowledge and testing
+- [Singh2996](https://github.com/Singh2996) for 7.61 relapse fixes (firmware-aware buffers, proc_aio_info, post_esc patching, gadget lookups)
 
 ## License
 
