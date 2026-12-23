@@ -410,7 +410,10 @@ class Rop:
           4. sceNetThreadExit() — calls scePthreadExit(0)
 
         After this, sceNetAddrConfig6Start can reinitialize from scratch.
-        NOTE: currently causes crash on "Test Internet Connection" — use halt=True instead."""
+        NOTE: "Test Internet Connection" may crash on reinit since the DHCPv6
+        subsystem state is only partially reconstructable. This is preferable
+        to halt(), whose usleep(0x7FFFFFFF) expires after ~36 minutes and
+        crashes SceShellCore when the pivot reads stale memory."""
         LOAD = self.LC + LC_LOAD_RDI       # mov rax,[rdi]; ret
         sh = N_SESSION_HEAD
 

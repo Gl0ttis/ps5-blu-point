@@ -774,17 +774,13 @@ class RelapseOrchestrator(RelapseStageMixin):
                                              halt=True))
             return False
 
-        self._send_chain(self.stage_done(f'JAILBREAK OK kbase=0x{self.kbase:x}', halt=True))
-        # halt=True: loop in sleep. The DHCPv6 thread stays
-        # alive but dormant. "Test Internet Connection" won't work, but the system
-        # is otherwise stable. exit_thread_clean crashes on reinit, and
-        # sceNetAddrConfig6Stop deadlocks on the sync lock.
+        self._send_chain(self.stage_done(f'JAILBREAK OK kbase=0x{self.kbase:x}', halt=False))
         ack = _recv_exact(conn, 4, timeout=10)
         if ack == b'DONE':
-            print(f'  [+] PS5 acknowledged halt')
+            print(f'  [+] PS5 acknowledged thread exit')
         conn.close()
         print(f'\n{"="*64}')
-        print(f'  RELAPSE: DONE — thread halted, TCP closed')
+        print(f'  RELAPSE: DONE — DHCPv6 thread exited, TCP closed')
         print(f'  elfldr payload server should be on port 9021')
         print(f'{"="*64}')
         return True
