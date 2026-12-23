@@ -382,7 +382,9 @@ RELAPSE_OFFSETS = {
 
 for _fw, _off in RELAPSE_OFFSETS.items():
     _maj = int(_fw.split('.')[0])
-    if _maj < 7:
+    if _maj < 6:
+        _off['proc_aio_info'] = 0x0C00
+    elif _maj < 7:
         _off['proc_aio_info'] = 0x0C28
     elif _maj < 10:
         _off['proc_aio_info'] = 0x0C38
