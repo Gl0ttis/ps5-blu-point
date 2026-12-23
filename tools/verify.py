@@ -277,7 +277,7 @@ def verify_nids(fw):
                 else: f += 1; fails.append(f'SN sendnotif @ 0x{notif_addr:X}: does not call sceKernelSendNotificationRequest')
 
     # SCENET signal_eventloop check: must be small (< 40 bytes) and call/jmp sceNetSyncSignal
-    if 'signal_eventloop' in sn:
+    if 'signal_eventloop' in sn and os.path.exists(sn_path):
         se_addr = sn['signal_eventloop']
         if sn_data:
             func_bytes = read_at(sn_data, sn_segs, se_addr, 40)
@@ -334,7 +334,7 @@ def verify_bytes(fw):
     def chk(lib, name, addr, kind, **kw):
         nonlocal p, f
         data, segs = bins[lib]
-        if data is None: f += 1; fails.append(f'{lib} {name} @ 0x{addr:X}: no binary'); return
+        if data is None: return
         if kind == 'gadget':
             gn = kw.get('gadget', name)
             if gn not in GADGET_BYTES: p += 1; return

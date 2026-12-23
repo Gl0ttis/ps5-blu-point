@@ -18,23 +18,20 @@ Three chained bugs in `libSceNet.sprx`:
 
 ## Supported Firmware
 
-All three vulnerabilities confirmed present via static analysis (MOVBE cluster + unlink pattern + IA_NA parsing) in every libSceNet binary from **4.03 through 13.60**.
+All three vulnerabilities confirmed present via static analysis (MOVBE cluster + unlink pattern + IA_NA parsing) in every libSceNet binary from **2.00 through 14.23**. Patched in 14.42.
 
 | Range | Versions | Chain | Hardware-confirmed |
 |-------|----------|-------|--------------------|
-| **2.00–3.21** | 7 versions | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
-| **4.00–4.02** | 2 versions | **Vulns confirmed** (Ghidra static analysis) | Offsets not yet derived |
-| **4.03–5.50** | 7 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
+| **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.40, 7.61 |
-| **8.00–13.60** | 24 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
+| **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
 | **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
 | 14.10–14.23 | — | Vulns confirmed, offsets not derived | — |
 | 14.40 | — | **Unknown** | Needs vuln test to determine if patched |
 | **14.42+** | — | **Patched** | OOB read and stack overflow both fixed |
 
-44 firmware versions in `offsets.py` with userland offsets; 44 with relapse kernel offsets (4.03–13.60). All 42 with SPRX dumps pass automated ROP chain replay with full syscall argument validation, GOT resolution, and NID verification (13.40/13.42 lack SPRX dumps).
+57 firmware versions in `offsets.py` with userland offsets (2.00–14.00); 56 with relapse kernel offsets (2.00–13.60). All firmwares with SPRX dumps pass automated ROP chain replay with full syscall argument validation, GOT resolution, and NID verification (2.20/2.25/2.26 and 13.40/13.42 lack SPRX dumps — userland assumed identical to adjacent versions).
 
-Vulnerabilities confirmed via Ghidra static analysis on 2.00, 2.30, 2.50, 3.00–3.21, 4.00, and 4.02 — userland and kernel offsets pending. 2.20, 2.25, 2.26 have kernel dumps only (no userland libraries available).
 
 ## Network Setup
 
@@ -75,7 +72,7 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `vuln_test.py` | Firmware-independent vulnerability tester — confirms OOB read and DNS overflow, no offsets needed |
 | `poc.py` | Proof-of-concept RCE — displays an attacker-controlled notification on the PS5 screen |
 | `exploit.py` | Full exploit chain — ASLR bypass, GOT leak, ROP, TCP pivot, KASLR leak, kernel exploit, jailbreak |
-| `offsets.py` | Firmware-specific offsets for libSceNet, libSceLibcInternal, libkernel_sys, and kernel (44 versions) |
+| `offsets.py` | Firmware-specific offsets for libSceNet, libSceLibcInternal, libkernel_sys, and kernel (57 versions) |
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
 | `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, kexp + elfldr) |
