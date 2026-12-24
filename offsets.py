@@ -19,7 +19,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '2.20': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -30,7 +30,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '2.25': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -41,7 +41,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '2.26': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -52,7 +52,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '2.30': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -63,7 +63,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '2.50': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -74,7 +74,7 @@ SCENET = {
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
         'plt_ioctl': 0x2D0C0, 'plt_read': 0x2D130, 'plt_usleep': 0x2D1F0,
         'plt_pthread_create': 0x2D1A0, 'plt_pthread_join': 0x2D1E0, 'plt_pthread_mutex_unlock': 0x2D270,
-        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1E7B0, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '3.00': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -85,7 +85,7 @@ SCENET = {
         'plt_memcpy': 0x2D2F0, 'plt_socketex': 0x2D350, 'plt_bind': 0x2D360, 'plt_listen': 0x2D370, 'plt_accept': 0x2D380,
         'plt_ioctl': 0x2D430, 'plt_read': 0x2D4A0, 'plt_usleep': 0x2D560,
         'plt_pthread_create': 0x2D510, 'plt_pthread_join': 0x2D550, 'plt_pthread_mutex_unlock': 0x2D5E0,
-        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '3.10': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -96,7 +96,7 @@ SCENET = {
         'plt_memcpy': 0x2D2F0, 'plt_socketex': 0x2D350, 'plt_bind': 0x2D360, 'plt_listen': 0x2D370, 'plt_accept': 0x2D380,
         'plt_ioctl': 0x2D430, 'plt_read': 0x2D4A0, 'plt_usleep': 0x2D560,
         'plt_pthread_create': 0x2D510, 'plt_pthread_join': 0x2D550, 'plt_pthread_mutex_unlock': 0x2D5E0,
-        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '3.20': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -107,7 +107,7 @@ SCENET = {
         'plt_memcpy': 0x2D2F0, 'plt_socketex': 0x2D350, 'plt_bind': 0x2D360, 'plt_listen': 0x2D370, 'plt_accept': 0x2D380,
         'plt_ioctl': 0x2D430, 'plt_read': 0x2D4A0, 'plt_usleep': 0x2D560,
         'plt_pthread_create': 0x2D510, 'plt_pthread_join': 0x2D550, 'plt_pthread_mutex_unlock': 0x2D5E0,
-        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '3.21': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -118,7 +118,7 @@ SCENET = {
         'plt_memcpy': 0x2D2F0, 'plt_socketex': 0x2D350, 'plt_bind': 0x2D360, 'plt_listen': 0x2D370, 'plt_accept': 0x2D380,
         'plt_ioctl': 0x2D430, 'plt_read': 0x2D4A0, 'plt_usleep': 0x2D560,
         'plt_pthread_create': 0x2D510, 'plt_pthread_join': 0x2D550, 'plt_pthread_mutex_unlock': 0x2D5E0,
-        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1EA20, 'thread_exit': 0x01A90, 'sync_signal': 0x01CE0, 'sync_obj_direct': 0x60128,
     },
     '4.00': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -129,7 +129,7 @@ SCENET = {
         'plt_memcpy': 0x2E300, 'plt_socketex': 0x2E360, 'plt_bind': 0x2E370, 'plt_listen': 0x2E380, 'plt_accept': 0x2E390,
         'plt_ioctl': 0x2E440, 'plt_read': 0x2E4C0, 'plt_usleep': 0x2E580,
         'plt_pthread_create': 0x2E530, 'plt_pthread_join': 0x2E570, 'plt_pthread_mutex_unlock': 0x2E600,
-        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_direct': 0x60128,
     },
     '4.02': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -140,7 +140,7 @@ SCENET = {
         'plt_memcpy': 0x2E300, 'plt_socketex': 0x2E360, 'plt_bind': 0x2E370, 'plt_listen': 0x2E380, 'plt_accept': 0x2E390,
         'plt_ioctl': 0x2E440, 'plt_read': 0x2E4C0, 'plt_usleep': 0x2E580,
         'plt_pthread_create': 0x2E530, 'plt_pthread_join': 0x2E570, 'plt_pthread_mutex_unlock': 0x2E600,
-        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_direct': 0x60128,
     },
     '4.03': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -151,7 +151,7 @@ SCENET = {
         'plt_memcpy': 0x2E300, 'plt_socketex': 0x2E360, 'plt_bind': 0x2E370, 'plt_listen': 0x2E380, 'plt_accept': 0x2E390,
         'plt_ioctl': 0x2E440, 'plt_read': 0x2E4C0, 'plt_usleep': 0x2E580,
         'plt_pthread_create': 0x2E530, 'plt_pthread_join': 0x2E570, 'plt_pthread_mutex_unlock': 0x2E600,
-        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_direct': 0x60128,
     },
     '4.50': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -162,7 +162,7 @@ SCENET = {
         'plt_memcpy': 0x2E300, 'plt_socketex': 0x2E360, 'plt_bind': 0x2E370, 'plt_listen': 0x2E380, 'plt_accept': 0x2E390,
         'plt_ioctl': 0x2E440, 'plt_read': 0x2E4C0, 'plt_usleep': 0x2E580,
         'plt_pthread_create': 0x2E530, 'plt_pthread_join': 0x2E570, 'plt_pthread_mutex_unlock': 0x2E600,
-        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_direct': 0x60128,
     },
     '4.51': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -173,7 +173,7 @@ SCENET = {
         'plt_memcpy': 0x2E300, 'plt_socketex': 0x2E360, 'plt_bind': 0x2E370, 'plt_listen': 0x2E380, 'plt_accept': 0x2E390,
         'plt_ioctl': 0x2E440, 'plt_read': 0x2E4C0, 'plt_usleep': 0x2E580,
         'plt_pthread_create': 0x2E530, 'plt_pthread_join': 0x2E570, 'plt_pthread_mutex_unlock': 0x2E600,
-        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x1FB10, 'thread_exit': 0x01B20, 'sync_signal': 0x01D70, 'sync_obj_direct': 0x60128,
     },
     '5.00': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -184,7 +184,7 @@ SCENET = {
         'plt_memcpy': 0x2EEF0, 'plt_socketex': 0x2EF50, 'plt_bind': 0x2EF60, 'plt_listen': 0x2EF70, 'plt_accept': 0x2EF80,
         'plt_ioctl': 0x2F030, 'plt_read': 0x2F0B0, 'plt_usleep': 0x2F170,
         'plt_pthread_create': 0x2F120, 'plt_pthread_join': 0x2F160, 'plt_pthread_mutex_unlock': 0x2F1F0,
-        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_direct': 0x60128,
     },
     '5.02': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -195,7 +195,7 @@ SCENET = {
         'plt_memcpy': 0x2EEF0, 'plt_socketex': 0x2EF50, 'plt_bind': 0x2EF60, 'plt_listen': 0x2EF70, 'plt_accept': 0x2EF80,
         'plt_ioctl': 0x2F030, 'plt_read': 0x2F0B0, 'plt_usleep': 0x2F170,
         'plt_pthread_create': 0x2F120, 'plt_pthread_join': 0x2F160, 'plt_pthread_mutex_unlock': 0x2F1F0,
-        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_direct': 0x60128,
     },
     '5.10': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -206,7 +206,7 @@ SCENET = {
         'plt_memcpy': 0x2EEF0, 'plt_socketex': 0x2EF50, 'plt_bind': 0x2EF60, 'plt_listen': 0x2EF70, 'plt_accept': 0x2EF80,
         'plt_ioctl': 0x2F030, 'plt_read': 0x2F0B0, 'plt_usleep': 0x2F170,
         'plt_pthread_create': 0x2F120, 'plt_pthread_join': 0x2F160, 'plt_pthread_mutex_unlock': 0x2F1F0,
-        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_direct': 0x60128,
     },
     '5.50': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
@@ -217,7 +217,7 @@ SCENET = {
         'plt_memcpy': 0x2EEF0, 'plt_socketex': 0x2EF50, 'plt_bind': 0x2EF60, 'plt_listen': 0x2EF70, 'plt_accept': 0x2EF80,
         'plt_ioctl': 0x2F030, 'plt_read': 0x2F0B0, 'plt_usleep': 0x2F170,
         'plt_pthread_create': 0x2F120, 'plt_pthread_join': 0x2F160, 'plt_pthread_mutex_unlock': 0x2F1F0,
-        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_ptr': 0x3C018,
+        'signal_eventloop': 0x203A0, 'thread_exit': 0x01B30, 'sync_signal': 0x01D80, 'sync_obj_direct': 0x60128,
     },
     '6.00': {
         'buf_recv': 0x49170, 'buf_hdr': 0x49148, 'data_start': 0x49160,

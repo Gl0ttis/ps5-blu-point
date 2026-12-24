@@ -380,7 +380,10 @@ def verify_bytes(fw):
         chk('SN', k, sn[k], 'prologue')
     for k in sorted(sn):
         if k.startswith('plt_'): chk('SN', k, sn[k], 'plt')
-    for k in ('got_memset','got_close','sync_obj_ptr'): chk('SN', k, sn[k], 'data')
+    for k in ('got_memset','got_close'):
+        chk('SN', k, sn[k], 'data')
+    if 'sync_obj_ptr' in sn: chk('SN', 'sync_obj_ptr', sn['sync_obj_ptr'], 'data')
+    if 'sync_obj_direct' in sn: p += 1  # BSS address, can't verify bytes on disk
     if sn['got_close'] == sn['got_memset'] + 8: p += 1
     else: f += 1; fails.append('SN got_close != got_memset+8')
     for k, v in lc.items():

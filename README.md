@@ -22,7 +22,7 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 
 | Range | Versions | Chain | Hardware-confirmed |
 |-------|----------|-------|--------------------|
-| **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 5.02 (KASLR leak confirmed) |
+| **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 4.51, 5.02 |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.20, 7.40, 7.61 |
 | **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
 | **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
