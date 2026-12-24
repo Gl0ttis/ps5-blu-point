@@ -24,7 +24,7 @@ All three vulnerabilities confirmed present via static analysis (MOVBE cluster +
 |-------|----------|-------|--------------------|
 | **2.00–5.50** | 19 versions | **Full jailbreak** (mov_rdx_rsi fallback, LC R8 JOP) | 4.51, 5.02 |
 | **6.00–7.61** | 9 versions | **Full jailbreak** (LC R8 JOP fallback) | 7.20, 7.40, 7.61 |
-| **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.70, 13.20, 13.60 |
+| **8.00–13.60** | 28 versions | **Full jailbreak** (DHCPv6 → KASLR → relapse → kexec) | 9.40, 11.40, 12.00, 12.70, 13.20, 13.40, 13.60 |
 | **14.00** | 1 version | **DHCPv6 RCE** (userland PoC) | Notification RCE live-tested on retail. Relapse patched on 14.00 |
 | 14.10–14.23 | — | Vulns confirmed, offsets not derived | — |
 | 14.40 | — | **Unknown** | Needs vuln test to determine if patched |
@@ -163,8 +163,8 @@ Use the `InterfaceIndex` value with `--ifindex`.
 
 ## Credits
 
-- Kernel exploit technique (relapse/AIO UAF) and [wobkot](https://github.com/ufm42/wobkot) by ufm42
-- [kexp](https://github.com/ufm42/kexp) kernel exploit payload by ufm42
+- Relapse kernel exploit (AIO multi-wait mode-0 UAF) by [ntfargo](https://github.com/ntfargo) and [soniciso1](https://github.com/soniciso1)
+- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools and [kexp](https://github.com/ufm42/kexp) kernel exploit payload by [ufm42](https://github.com/ufm42)
 - [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by ps5-payload-dev
 - [Dr.Yenyen](https://github.com/DrYenyen) for domain knowledge and testing
 - [Singh2996](https://github.com/Singh2996) for 7.61 relapse fixes (firmware-aware buffers, proc_aio_info, post_esc patching, gadget lookups)
