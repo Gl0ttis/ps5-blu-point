@@ -416,7 +416,7 @@ def wait_msg(sock, types, timeout=30, ra_interval=0):
 
         rem = deadline - time.time()
         if IS_WINDOWS:
-            sock.settimeout(min(rem, 1.0))
+            sock.settimeout(max(0.05, min(rem, 1.0)))
             try:
                 data, addr = sock.recvfrom(4096)
             except socket.timeout:
@@ -519,24 +519,25 @@ def derive_N(addr, pref, valid, fw):
 
     vprint(f'  [LEAK] fd = 0x{fd:016x}  bk = 0x{bk:016x}')
 
-    N = bk - fw['buf_hdr']
+    # bk points to whichever receive-slot header was active for this boot:
+    # normally N+buf_hdr, but sometimes the warm/alt slot N+buf_hdr+0x118.
+    # N is n_align-aligned, so try the nominal offset first, then align-down.
     n_lo, n_hi = fw['n_range']
-
-    if N % fw['n_align'] != 0:
-        vprint(f'  [LEAK] REJECT: N=0x{N:x} not aligned to 0x{fw["n_align"]:x} '
-               f'(N % align = 0x{N % fw["n_align"]:x})')
-        return None
-    if not (n_lo <= N <= n_hi):
-        vprint(f'  [LEAK] REJECT: N=0x{N:x} outside expected range '
-               f'[0x{n_lo:x}, 0x{n_hi:x}]')
+    align = fw['n_align']
+    candidates = [bk - fw['buf_hdr'], bk & ~(align - 1)]
+    N = None
+    for cand in candidates:
+        fd_off = fd - cand
+        if (cand % align == 0 and n_lo <= cand <= n_hi
+                and fw['pool_start'] <= fd_off <= fw['pool_end']):
+            N = cand
+            break
+    if N is None:
+        vprint(f'  [LEAK] REJECT: bk=0x{bk:x} fd=0x{fd:x} (candidates '
+               f'{", ".join(hex(c) for c in candidates)})')
         return None
 
     fd_off = fd - N
-    if not (fw['pool_start'] <= fd_off <= fw['pool_end']):
-        vprint(f'  [LEAK] REJECT: fd offset 0x{fd_off:x} outside pool range '
-               f'[0x{fw["pool_start"]:x}, 0x{fw["pool_end"]:x}]')
-        return None
-
     vprint(f'  [LEAK] VALID: N=0x{N:x}  fd_off=0x{fd_off:x}')
     return N
 
