@@ -134,7 +134,7 @@ sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --firmware 9.00
 sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --dry-run
 ```
 
-Then trigger **"Test Internet Connection"** on the PS5. The exploit takes ~16 seconds from first Solicit to completion.
+Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~10 seconds from first Solicit.
 
 ### Finding Your Interface (Windows)
 
@@ -153,10 +153,12 @@ Use the `InterfaceIndex` value with `--ifindex`.
 
 ## How It Works
 
-1. **Router Advertisement** — PS5 initiates DHCPv6
-2. **Exchange 1** — Oversized Advertise leaks heap pointers (ASLR bypass)
-3. **Exchange 2** — DNS overflow + fake chunk unlink + timer chain, GOT leak reveals `libSceLibcInternal` and `libkernel` bases
-4. **Exchange 2b** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
+The full exploit completes in a single DHCPv6 exchange:
+
+1. **Router Advertisement** — PS5 initiates DHCPv6, sends a Solicit
+2. **OOB Advertise** — Oversized IA_NA leaks heap pointers, defeating ASLR
+3. **Exploit Reply** — PS5 sends a Request (leak extracted), we reply with DNS overflow + fake chunk unlink + timer chain — GOT leak reveals `libSceLibcInternal` and `libkernel` bases
+4. **ROP Overwrite** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
 5. **TCP Pivot** — ROP opens a TCP listener, accepts a connection, reads the next-stage payload
 6. **KASLR Leak** — Route socket trick leaks a kernel return address
 7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, kexp + elfldr launch
