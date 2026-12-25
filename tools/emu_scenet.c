@@ -60,6 +60,8 @@ static struct {
     uint32_t sysctlbyname, kernel_dlsym, clean_syscall;
 } LK_OFF;
 
+static uint64_t g_rtmsg2_ret_rva = 0;  /* KERNEL rtmsg2_ret offset (for KASLR simulation) */
+
 static int parse_offset(const char *arg) {
     char key[64];
     uint32_t val;
@@ -81,6 +83,7 @@ static int parse_offset(const char *arg) {
     TRY_LK(sendmsg) TRY_LK(setsockopt) TRY_LK(connect)
     TRY_LK(sysctlbyname) TRY_LK(kernel_dlsym) TRY_LK(clean_syscall)
     #undef TRY_LK
+    if (strcmp(key, "rtmsg2_ret") == 0) { g_rtmsg2_ret_rva = val; return 1; }
     return 0;
 }
 
@@ -119,6 +122,7 @@ static struct {
 static int g_lk_bp_count = 0;
 static int g_phase4_calls = 0;
 static int g_phase4_next_fd = 100;
+static uint64_t g_sim_kernel_base = 0; /* randomized kernel base for KASLR simulation */
 
 /* Error injection: fail the Nth syscall of a given type.
    Set via --fault=<syscall>:<n> (e.g. --fault=read:2 fails the 2nd read). */
@@ -253,8 +257,28 @@ static void phase4_sigill_handler(int sig, siginfo_t *si, void *ctx) {
                             rdi, rdx, (long)ret_val);
             } else {
                 ret_val = rdx;
-                if (g_verbose)
+                /* Populate RTM response with simulated KASLR leak data */
+                if (rdx == 0x1EF && g_rtmsg2_ret_rva && rsi >= N_BASE) {
+                    uint8_t *buf = (uint8_t *)rsi;
+                    /* Echo back the RTM header the chain wrote */
+                    struct { uint16_t msglen; uint8_t version, type; } *hdr =
+                        (void *)buf;
+                    hdr->msglen = 0x1EF;
+                    hdr->version = 5;
+                    hdr->type = 4; /* RTM_GET */
+                    /* Place kernel pointer at the leak offset:
+                       author_start = msglen - 0x98 - 0x58 = 0xFF
+                       leak_off = author_start + 0xa8 = 0x1A7 */
+                    uint64_t fake_ret = g_sim_kernel_base + g_rtmsg2_ret_rva;
+                    memcpy(buf + 0x1A7, &fake_ret, 8);
+                    /* Also set rtm_addrs so the parser recognizes the response */
+                    *(int32_t *)(buf + 0x0C) = 0x41; /* RTA_DST | RTA_AUTHOR */
+                    if (g_verbose)
+                        fprintf(stderr, "  [SYSCALL] read(fd=%lu) → RTM with rtmsg2_ret=0x%lx (kbase=0x%lx)\n",
+                                rdi, fake_ret, g_sim_kernel_base);
+                } else if (g_verbose) {
                     fprintf(stderr, "  [SYSCALL] read(fd=%lu, len=0x%lx) [sim]\n", rdi, rdx);
+                }
             }
         } else if (sysno == PS5_SYS_CLOSE) {
             if (fd_is_real) close((int)rdi);
@@ -546,6 +570,7 @@ struct tcp_helper_args {
     uint8_t *kaslr;       size_t kaslr_len;
     uint8_t *bootstrap;   size_t bootstrap_len;
     uint8_t *stage_done;  size_t stage_done_len;
+    uint64_t rtmsg2_ret_rva; /* for KASLR verification */
 };
 
 static void _tcp_send_all(int fd, const uint8_t *buf, size_t len) {
@@ -590,8 +615,29 @@ static void *tcp_helper_thread(void *arg) {
 
         uint8_t leak_buf[2048];
         ssize_t leak_len = read(fd, leak_buf, sizeof(leak_buf));
-        if (g_verbose && leak_len > 0)
-            fprintf(stderr, "  [TCP-helper] received %zd bytes of RTM leak\n", leak_len);
+        if (leak_len > 0) {
+            if (g_verbose)
+                fprintf(stderr, "  [TCP-helper] received %zd bytes of RTM leak\n", leak_len);
+            /* Parse the KASLR leak — same logic as exploit.py */
+            if (leak_len >= 0x1AF && ha->rtmsg2_ret_rva) {
+                uint16_t msglen;
+                memcpy(&msglen, leak_buf, 2);
+                if (msglen > 0x98 + 0x58) {
+                    uint64_t author_start = msglen - 0x98 - 0x58;
+                    uint64_t leak_off = author_start + 0xa8;
+                    if (leak_off + 8 <= (uint64_t)leak_len) {
+                        uint64_t rtmsg2_ret;
+                        memcpy(&rtmsg2_ret, leak_buf + leak_off, 8);
+                        uint64_t kbase = rtmsg2_ret - ha->rtmsg2_ret_rva;
+                        int valid = (kbase > 0xFFFFFFFF80000000ULL &&
+                                     kbase < 0xFFFFFFFFFF000000ULL &&
+                                     (kbase & 0x1FFFFF) == 0);
+                        fprintf(stderr, "  [TCP-helper] KASLR: rtmsg2_ret=0x%lx → kbase=0x%lx%s\n",
+                                rtmsg2_ret, kbase, valid ? " ✓" : " BAD");
+                    }
+                }
+            }
+        }
 
         /* Phase 2: relapse bootstrap (chain's read gets this as payload) */
         if (ha->bootstrap_len && leak_len > 0) {
@@ -2090,6 +2136,7 @@ phase1_done:
             helper_args.bootstrap_len = boot_len;
             helper_args.stage_done = done_pkt;
             helper_args.stage_done_len = done_len;
+            helper_args.rtmsg2_ret_rva = g_rtmsg2_ret_rva;
             pthread_attr_t attr;
             pthread_attr_init(&attr);
             pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
@@ -2126,6 +2173,14 @@ phase1_done:
         g_phase4_calls = 0;
         g_phase4_next_fd = 100;
         g_crashed = 0;
+        /* Generate a random KASLR slide for the simulated kernel base */
+        if (g_rtmsg2_ret_rva) {
+            srand(time(NULL) ^ getpid());
+            uint64_t slide = ((uint64_t)(rand() & 0x3FF)) << 21; /* 2MB-aligned, up to 2GB */
+            g_sim_kernel_base = 0xFFFFFFFF80000000ULL + slide;
+            printf("  KASLR simulation: kernel base = 0x%lx (slide=0x%lx)\n",
+                   g_sim_kernel_base, slide);
+        }
 
         printf("  Firing timer2...\n");
         fflush(stdout);

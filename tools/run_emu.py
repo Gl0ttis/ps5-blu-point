@@ -73,6 +73,11 @@ def main():
     if 'sync_obj_direct' in sn:
         cmd.append(f'sync_obj_direct=0x{sn["sync_obj_direct"]:x}')
 
+    # Kernel offset for KASLR simulation
+    from offsets import KERNEL
+    if fw in KERNEL and 'rtmsg2_ret' in KERNEL[fw]:
+        cmd.append(f'rtmsg2_ret=0x{KERNEL[fw]["rtmsg2_ret"]:x}')
+
     # LK offsets for KASLR leak chain interception
     from offsets import LK_WRAPPERS
     if fw in LK_WRAPPERS:
