@@ -13,7 +13,11 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from offsets import SCENET, LC_GADGETS, LK_WRAPPERS
+from offsets import SCENET, LC_GADGETS, LK_WRAPPERS, KERNEL
+try:
+    from chains.relapse_offsets import RELAPSE_OFFSETS
+except ImportError:
+    RELAPSE_OFFSETS = {}
 
 FIRMWARE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'firmware')
 
@@ -189,6 +193,205 @@ def verify_firmware(fw, verbose=True):
     return failed == 0
 
 
+def verify_kernel(fw, verbose=True):
+    """Verify KERNEL offsets against the actual x86_kernel.elf."""
+    fw_dir = os.path.join(FIRMWARE_DIR, fw)
+    ko = KERNEL.get(fw)
+    if not ko:
+        return None
+
+    kpath = os.path.join(fw_dir, 'x86_kernel.elf')
+    if not os.path.exists(kpath):
+        return None
+
+    with open(kpath, 'rb') as f:
+        data = f.read()
+    if data[:4] != b'\x7fELF':
+        return None
+
+    e_phoff = struct.unpack_from('<Q', data, 32)[0]
+    e_phentsize = struct.unpack_from('<H', data, 54)[0]
+    e_phnum = struct.unpack_from('<H', data, 56)[0]
+
+    segments = []
+    for i in range(e_phnum):
+        off = e_phoff + i * e_phentsize
+        p_type = struct.unpack_from('<I', data, off)[0]
+        if p_type != 1: continue
+        p_flags = struct.unpack_from('<I', data, off + 4)[0]
+        p_offset = struct.unpack_from('<Q', data, off + 8)[0]
+        p_vaddr = struct.unpack_from('<Q', data, off + 16)[0]
+        p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
+        p_memsz = struct.unpack_from('<Q', data, off + 40)[0]
+        segments.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
+
+    if not segments:
+        return None
+
+    kbase = segments[0][0]
+    passed = 0
+    failed = 0
+
+    def seg_for(va):
+        for vaddr, foff, fsz, msz, flags in segments:
+            if vaddr <= va < vaddr + msz:
+                return flags, foff + (va - vaddr) if (va - vaddr) < fsz else None
+        return None, None
+
+    for name, rva in sorted(ko.items()):
+        va = kbase + rva
+        flags, foff = seg_for(va)
+
+        if flags is None:
+            print(f'    FAIL  KERNEL {name}: base+0x{rva:x} not in any segment')
+            failed += 1
+            continue
+
+        is_code = bool(flags & 1)
+        is_write = bool(flags & 2)
+
+        if name == 'rtmsg2_ret':
+            if not is_code:
+                print(f'    FAIL  KERNEL {name}: base+0x{rva:x} not in executable segment')
+                failed += 1
+                continue
+            if foff is not None and foff >= 5 and foff < len(data):
+                pre = data[foff-5]
+                if pre == 0xE8:
+                    passed += 1
+                    if verbose:
+                        print(f'    PASS  KERNEL {name}: base+0x{rva:x} [code, after CALL]')
+                else:
+                    print(f'    FAIL  KERNEL {name}: base+0x{rva:x} byte before is 0x{pre:02x}, expected E8 (CALL)')
+                    failed += 1
+            else:
+                passed += 1
+                if verbose:
+                    print(f'    PASS  KERNEL {name}: base+0x{rva:x} [code]')
+        elif name in ('allproc', 'cpus', 'ntpadj'):
+            loc = 'BSS' if foff is None else ('writable' if is_write else 'read-only')
+            passed += 1
+            if verbose:
+                note = '' if is_write else ' (read-only-after-init?)'
+                print(f'    PASS  KERNEL {name}: base+0x{rva:x} [{loc}]{note}')
+        else:
+            passed += 1
+            if verbose:
+                print(f'    PASS  KERNEL {name}: base+0x{rva:x} [mapped]')
+
+    if not verbose:
+        status = 'PASS' if failed == 0 else 'FAIL'
+        total = passed + failed
+        print(f'  {fw} kernel: {passed}/{total} passed{f" ({failed} FAILED)" if failed else ""}')
+    else:
+        print(f'  {fw} kernel: {passed} passed, {failed} failed')
+
+    return failed == 0
+
+
+def verify_relapse_kernel(fw, verbose=True):
+    """Verify relapse OID/rodata offsets against the kernel ELF."""
+    fw_dir = os.path.join(FIRMWARE_DIR, fw)
+    ro = RELAPSE_OFFSETS.get(fw)
+    if not ro:
+        return None
+
+    kpath = os.path.join(fw_dir, 'x86_kernel.elf')
+    if not os.path.exists(kpath):
+        return None
+
+    with open(kpath, 'rb') as f:
+        data = f.read()
+    if data[:4] != b'\x7fELF':
+        return None
+
+    e_phoff = struct.unpack_from('<Q', data, 32)[0]
+    e_phentsize = struct.unpack_from('<H', data, 54)[0]
+    e_phnum = struct.unpack_from('<H', data, 56)[0]
+
+    segments = []
+    for i in range(e_phnum):
+        off = e_phoff + i * e_phentsize
+        p_type = struct.unpack_from('<I', data, off)[0]
+        if p_type != 1: continue
+        p_flags = struct.unpack_from('<I', data, off + 4)[0]
+        p_offset = struct.unpack_from('<Q', data, off + 8)[0]
+        p_vaddr = struct.unpack_from('<Q', data, off + 16)[0]
+        p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
+        p_memsz = struct.unpack_from('<Q', data, off + 40)[0]
+        segments.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
+
+    if not segments:
+        return None
+
+    kbase = segments[0][0]
+    passed = 0
+    failed = 0
+
+    def read_va(va, length):
+        for vaddr, foff, fsz, msz, flags in segments:
+            if vaddr <= va < vaddr + msz:
+                off_in = va - vaddr
+                if off_in + length <= fsz:
+                    return data[foff + off_in:foff + off_in + length]
+        return None
+
+    def in_segment(va):
+        for vaddr, foff, fsz, msz, flags in segments:
+            if vaddr <= va < vaddr + msz:
+                return True
+        return False
+
+    # rodata_probe: bytes at this kernel address should match rodata_text
+    if 'rodata_probe' in ro and 'rodata_text' in ro:
+        rva = ro['rodata_probe']
+        expected = ro['rodata_text']
+        if isinstance(expected, str):
+            expected = expected.encode()
+        actual = read_va(kbase + rva, len(expected))
+        if actual == expected:
+            passed += 1
+            if verbose:
+                print(f'    PASS  RELAPSE rodata_probe: base+0x{rva:x} = {repr(expected.decode("ascii", errors="replace"))}')
+        else:
+            failed += 1
+            print(f'    FAIL  RELAPSE rodata_probe: base+0x{rva:x} expected {expected.hex()} got {actual.hex() if actual else "unmapped"}')
+
+    # OID addresses: each should be a valid kernel address
+    for oid_name in ('oid_a', 'oid_b', 'oid_c'):
+        oid = ro.get(oid_name)
+        if not oid or not isinstance(oid, dict):
+            continue
+        for field, va in oid.items():
+            if not isinstance(va, int) or va < kbase:
+                continue
+            if in_segment(va):
+                passed += 1
+            else:
+                failed += 1
+                print(f'    FAIL  RELAPSE {oid_name}.{field}: 0x{va:x} not mapped')
+
+    # walk_counter
+    if 'walk_counter' in ro:
+        rva = ro['walk_counter']
+        if isinstance(rva, int) and in_segment(kbase + rva):
+            passed += 1
+            if verbose:
+                print(f'    PASS  RELAPSE walk_counter: base+0x{rva:x} [mapped]')
+        elif isinstance(rva, int):
+            failed += 1
+            print(f'    FAIL  RELAPSE walk_counter: base+0x{rva:x} not mapped')
+
+    if not verbose and (passed + failed) > 0:
+        total = passed + failed
+        status = 'PASS' if failed == 0 else 'FAIL'
+        print(f'  {fw} relapse: {passed}/{total} passed{f" ({failed} FAILED)" if failed else ""}')
+    elif verbose and (passed + failed) > 0:
+        print(f'  {fw} relapse: {passed} passed, {failed} failed')
+
+    return failed == 0 if (passed + failed) > 0 else None
+
+
 def main():
     versions = sys.argv[1:] if len(sys.argv) > 1 else sorted(
         SCENET.keys(), key=lambda v: [int(x) for x in v.split('.')])
@@ -197,18 +400,37 @@ def main():
     print(f'Verifying {len(versions)} firmware version(s)...\n')
 
     results = {}
+    kernel_results = {}
+    relapse_results = {}
     for fw in versions:
         result = verify_firmware(fw, verbose=verbose)
         if result is not None:
             results[fw] = result
+        kresult = verify_kernel(fw, verbose=verbose)
+        if kresult is not None:
+            kernel_results[fw] = kresult
+        rresult = verify_relapse_kernel(fw, verbose=verbose)
+        if rresult is not None:
+            relapse_results[fw] = rresult
 
     print(f'\n{"=" * 50}')
     ok = sum(1 for v in results.values() if v)
     fail = sum(1 for v in results.values() if not v)
-    print(f'TOTAL: {ok} passed, {fail} failed out of {len(results)} verified')
+    kok = sum(1 for v in kernel_results.values() if v)
+    kfail = sum(1 for v in kernel_results.values() if not v)
+    rok = sum(1 for v in relapse_results.values() if v)
+    rfail = sum(1 for v in relapse_results.values() if not v)
+    print(f'Userland: {ok} passed, {fail} failed out of {len(results)} verified')
+    print(f'Kernel:   {kok} passed, {kfail} failed out of {len(kernel_results)} verified')
+    print(f'Relapse:  {rok} passed, {rfail} failed out of {len(relapse_results)} verified')
+    total_fail = fail + kfail + rfail
     if fail:
-        print(f'FAILED: {[fw for fw, v in results.items() if not v]}')
-    return 0 if fail == 0 else 1
+        print(f'FAILED (userland): {[fw for fw, v in results.items() if not v]}')
+    if kfail:
+        print(f'FAILED (kernel): {[fw for fw, v in kernel_results.items() if not v]}')
+    if rfail:
+        print(f'FAILED (relapse): {[fw for fw, v in relapse_results.items() if not v]}')
+    return 0 if total_fail == 0 else 1
 
 
 if __name__ == '__main__':
