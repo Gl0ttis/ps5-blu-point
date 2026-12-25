@@ -10,6 +10,8 @@ def main():
     ap.add_argument('firmware', help='Firmware version (e.g. 2.00, 4.51, 13.20)')
     ap.add_argument('-v', '--verbose', action='count', default=0)
     ap.add_argument('--emu', default=None, help='Path to emu_scenet binary')
+    ap.add_argument('--fault', default=None,
+                    help='Inject error: <syscall>:<n> (e.g. read:2 fails 2nd read)')
     args = ap.parse_args()
 
     fw = args.firmware
@@ -81,6 +83,9 @@ def main():
         for k in lk_keys:
             if k in lk:
                 cmd.append(f'lk_{k}=0x{lk[k]:x}')
+
+    if args.fault:
+        cmd.append(f'--fault={args.fault}')
 
     # Generate packet files for the emulator tests
     try:

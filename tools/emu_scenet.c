@@ -118,6 +118,15 @@ static struct {
 static int g_lk_bp_count = 0;
 static int g_phase4_calls = 0;
 static int g_phase4_next_fd = 100;
+
+/* Error injection: fail the Nth syscall of a given type.
+   Set via --fault=<syscall>:<n> (e.g. --fault=read:2 fails the 2nd read). */
+static struct {
+    int sysno;      /* PS5 syscall number to fault, or 0 = disabled */
+    int call_nr;    /* fail on the Nth call (1-based) */
+    int count;      /* running counter */
+    int fired;      /* set when the fault was injected */
+} g_fault = {0};
 #define MAX_SYSCALL_PATCHES 512
 static uint64_t g_syscall_addrs[MAX_SYSCALL_PATCHES];
 static int g_syscall_patch_count = 0;
@@ -190,6 +199,21 @@ static void phase4_sigill_handler(int sig, siginfo_t *si, void *ctx) {
         uint64_t r10 = uc->uc_mcontext.gregs[REG_R10];
         uint64_t r8  = uc->uc_mcontext.gregs[REG_R8];
         uint64_t ret_val = 0;
+
+        /* Error injection: if this syscall matches the fault config, return -1
+           with CF=1 (error flag) on the configured call number. */
+        if (g_fault.sysno && (int)sysno == g_fault.sysno) {
+            g_fault.count++;
+            if (g_fault.count == g_fault.call_nr) {
+                g_fault.fired = 1;
+                fprintf(stderr, "  [FAULT] injecting error on syscall %lu call #%d\n",
+                        sysno, g_fault.count);
+                uc->uc_mcontext.gregs[REG_RAX] = (uint64_t)-1;
+                uc->uc_mcontext.gregs[REG_EFL] |= 1ULL; /* set CF = error */
+                uc->uc_mcontext.gregs[REG_RIP] = rip + 2;
+                return;
+            }
+        }
 
         /* For write/read/close: if the fd is a real open fd (from the
            live TCP accept()), do the real syscall so data actually flows
@@ -1256,6 +1280,28 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
         if (strcmp(argv[i], "-v") == 0) g_verbose = 1;
         else if (strcmp(argv[i], "-vv") == 0) g_verbose = 2;
+        else if (strncmp(argv[i], "--fault=", 8) == 0) {
+            /* --fault=<name>:<n> — inject error on the Nth call of <name>.
+               Names: socket, read, write, close, pipe2, mmap, recvfrom */
+            char fname[32]; int n = 0;
+            if (sscanf(argv[i]+8, "%31[^:]:%d", fname, &n) == 2 && n > 0) {
+                struct { const char *name; int sysno; } fmap[] = {
+                    {"socket", PS5_SYS_SOCKET}, {"read", PS5_SYS_READ},
+                    {"write", PS5_SYS_WRITE}, {"close", PS5_SYS_CLOSE},
+                    {"pipe2", PS5_SYS_PIPE2}, {"mmap", PS5_SYS_MMAP},
+                    {"recvfrom", PS5_SYS_RECVFROM}, {NULL, 0}
+                };
+                for (int j = 0; fmap[j].name; j++) {
+                    if (strcmp(fname, fmap[j].name) == 0) {
+                        g_fault.sysno = fmap[j].sysno;
+                        g_fault.call_nr = n;
+                        fprintf(stderr, "  Fault injection: %s call #%d will return -1\n",
+                                fname, n);
+                        break;
+                    }
+                }
+            }
+        }
         else parse_offset(argv[i]);
     }
 
