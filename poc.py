@@ -33,7 +33,6 @@ Tested on PS5 firmware 13.20.
 """
 
 import argparse
-import os
 import select
 import socket
 import struct
