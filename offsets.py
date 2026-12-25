@@ -12,8 +12,8 @@ Relapse kernel exploit offsets (sysctl OID addresses) in chains/relapse_offsets.
 SCENET = {
     '2.00': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
@@ -23,8 +23,8 @@ SCENET = {
     },
     '2.20': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
@@ -34,8 +34,8 @@ SCENET = {
     },
     '2.25': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
@@ -45,8 +45,8 @@ SCENET = {
     },
     '2.26': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
@@ -56,8 +56,8 @@ SCENET = {
     },
     '2.30': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
@@ -67,8 +67,8 @@ SCENET = {
     },
     '2.50': {
         'buf_recv': 0x45170, 'buf_hdr': 0x45148, 'data_start': 0x45160,
-        'timer_mgr': 0x610B0, 'session_head': 0x610A0,
-        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x19E40,
+        'timer_mgr': 0x611E0, 'session_head': 0x611D0,
+        'dispatcher': 0x17240, 'sendnotif': 0x151C0, 'build_request': 0x1CC20,
         'pool_start': 0x400A8, 'pool_end': 0x600A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x3C8D0, 'got_close': 0x3C8D8,
         'plt_memcpy': 0x2CF80, 'plt_socketex': 0x2CFE0, 'plt_bind': 0x2CFF0, 'plt_listen': 0x2D000, 'plt_accept': 0x2D010,
