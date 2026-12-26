@@ -98,6 +98,19 @@ def main():
     if args.clobber_r8:
         cmd.append('--clobber-r8')
 
+    # Pass relapse OID offsets for sysctl simulation
+    try:
+        from chains.relapse_offsets import RELAPSE_OFFSETS
+        ro = RELAPSE_OFFSETS.get(fw)
+        if ro and 'oid_a' in ro:
+            oid_a = ro['oid_a']
+            cmd.append(f'oid_a_kindByte3=0x{oid_a["kindByte3"]:x}')
+            cmd.append(f'oid_a_deadSink=0x{oid_a["deadSink"]:x}')
+            if 'arg1Value' in oid_a:
+                cmd.append(f'oid_a_arg1Value=0x{oid_a["arg1Value"]:x}')
+    except ImportError:
+        pass
+
     # Generate packet files for the emulator tests
     try:
         sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

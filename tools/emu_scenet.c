@@ -62,6 +62,18 @@ static struct {
 
 static uint64_t g_rtmsg2_ret_rva = 0;  /* KERNEL rtmsg2_ret offset (for KASLR simulation) */
 
+/* Sysctl OID simulation: shadow state for the relapse race.
+   Loaded from relapse offsets + kernel ELF at startup. */
+static struct {
+    uint32_t kindByte3_rva;   /* RVA of OID A kind byte 3 (race target) */
+    uint32_t deadSink_rva;    /* RVA of OID A deadSink byte */
+    uint32_t arg1Value_rva;   /* RVA of OID A's integer value */
+    uint8_t  kind_byte3;      /* shadow of the kind byte (starts 0x80) */
+    uint8_t  deadSink_byte;   /* shadow of the deadSink byte */
+    int32_t  sysctl_value;    /* simulated kern.smp.cpus value */
+    int      cancel_count;    /* how many aio_cancels have fired */
+} g_sysctl_sim = {0, 0, 0, 0x80, 0xFF, 16, 0};
+
 static int parse_offset(const char *arg) {
     char key[64];
     uint32_t val;
@@ -84,6 +96,9 @@ static int parse_offset(const char *arg) {
     TRY_LK(sysctlbyname) TRY_LK(kernel_dlsym) TRY_LK(clean_syscall)
     #undef TRY_LK
     if (strcmp(key, "rtmsg2_ret") == 0) { g_rtmsg2_ret_rva = val; return 1; }
+    if (strcmp(key, "oid_a_kindByte3") == 0) { g_sysctl_sim.kindByte3_rva = val; return 1; }
+    if (strcmp(key, "oid_a_deadSink") == 0) { g_sysctl_sim.deadSink_rva = val; return 1; }
+    if (strcmp(key, "oid_a_arg1Value") == 0) { g_sysctl_sim.arg1Value_rva = val; return 1; }
     return 0;
 }
 
@@ -372,9 +387,22 @@ static void phase4_sigill_handler(int sig, siginfo_t *si, void *ctx) {
         } else if (sysno == PS5_SYS_AIO_CMD || sysno == PS5_SYS_AIO_POLL ||
                    sysno == PS5_SYS_AIO_CANCEL) {
             ret_val = 0;
-            if (g_verbose) fprintf(stderr, "  [SYSCALL] aio_%s()\n",
+            if (sysno == PS5_SYS_AIO_CANCEL && g_sysctl_sim.kindByte3_rva) {
+                g_sysctl_sim.cancel_count++;
+                g_sysctl_sim.kind_byte3--;
+                g_sysctl_sim.deadSink_byte--;
+                if (g_verbose >= 2)
+                    fprintf(stderr, "  [SYSCALL] aio_cancel() — sim: "
+                            "kind_byte3=0x%02x deadSink=0x%02x (cancel #%d)\n",
+                            g_sysctl_sim.kind_byte3, g_sysctl_sim.deadSink_byte,
+                            g_sysctl_sim.cancel_count);
+                else if (g_verbose)
+                    fprintf(stderr, "  [SYSCALL] aio_cancel()\n");
+            } else if (g_verbose) {
+                fprintf(stderr, "  [SYSCALL] aio_%s()\n",
                     sysno == PS5_SYS_AIO_CMD ? "submit" :
                     sysno == PS5_SYS_AIO_POLL ? "poll" : "cancel");
+            }
         } else {
             if (g_verbose)
                 fprintf(stderr, "  [SYSCALL] unknown nr=%lu(0x%lx, 0x%lx, 0x%lx)\n",
@@ -417,7 +445,50 @@ static void phase4_sigtrap_handler(int sig, siginfo_t *si, void *ctx) {
                     fprintf(stderr, "  [N] %s(0x%lx)\n", name, rdi);
                 }
             }
-            uc->uc_mcontext.gregs[REG_RAX] = 0;
+            int64_t bp_ret = 0;
+            /* Sysctl simulation: if this is sysctlbyname, simulate
+               read/write against the shadow OID kind byte. */
+            if (strcmp(name, "sysctlbyname") == 0 && g_sysctl_sim.kindByte3_rva) {
+                uint64_t rsi = uc->uc_mcontext.gregs[REG_RSI]; /* oldp */
+                uint64_t rdx = uc->uc_mcontext.gregs[REG_RDX]; /* oldlenp */
+                uint64_t rcx = uc->uc_mcontext.gregs[REG_RCX]; /* newp (R10 on entry) */
+                uint64_t r8  = uc->uc_mcontext.gregs[REG_R8];  /* newlen */
+                int is_write = (rcx != 0 && r8 >= 4);
+                int is_read  = (rsi != 0 && rdx != 0);
+                int writable = (g_sysctl_sim.kind_byte3 & 0x40) != 0;
+                int secure   = (g_sysctl_sim.kind_byte3 & 0x08) != 0;
+
+                if (is_write) {
+                    if (!writable || secure) {
+                        bp_ret = -1;  /* EPERM */
+                        uc->uc_mcontext.gregs[REG_EFL] |= 1ULL; /* CF=1 */
+                        if (g_verbose)
+                            fprintf(stderr, "  [SYSCTL] write DENIED (kind=0x%02x %s%s)\n",
+                                g_sysctl_sim.kind_byte3,
+                                writable ? "WR" : "RD",
+                                secure ? "|SECURE" : "");
+                    } else {
+                        int32_t newval;
+                        memcpy(&newval, (void *)rcx, 4);
+                        g_sysctl_sim.sysctl_value = newval;
+                        if (g_verbose)
+                            fprintf(stderr, "  [SYSCTL] write OK: value=0x%x (kind=0x%02x)\n",
+                                newval, g_sysctl_sim.kind_byte3);
+                    }
+                }
+                if (is_read && bp_ret == 0) {
+                    /* Write the current value to oldp */
+                    if (rsi >= N_BASE && rsi < N_BASE + 0x800000) {
+                        memcpy((void *)rsi, &g_sysctl_sim.sysctl_value, 4);
+                        if (rdx >= N_BASE)
+                            *(uint32_t *)rdx = 4;
+                    }
+                    if (g_verbose >= 2)
+                        fprintf(stderr, "  [SYSCTL] read: value=0x%x\n",
+                            g_sysctl_sim.sysctl_value);
+                }
+            }
+            uc->uc_mcontext.gregs[REG_RAX] = bp_ret;
             uint64_t rsp = uc->uc_mcontext.gregs[REG_RSP];
             uc->uc_mcontext.gregs[REG_RIP] = *(uint64_t *)rsp;
             uc->uc_mcontext.gregs[REG_RSP] = rsp + 8;
