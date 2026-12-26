@@ -950,8 +950,9 @@ class RelapseOrchestrator(RelapseStageMixin):
                 f'have at most {group_count - 2} (increase waiters to {required_decrements + 2}+)'
             )
 
-        for attempt in range(5):
-            print(f'  [{tag}] attempt {attempt+1}/5')
+        max_attempts = 15 if required_decrements > 1 else 5
+        for attempt in range(max_attempts):
+            print(f'  [{tag}] attempt {attempt+1}/{max_attempts}')
 
             chain = self.stage_write_test(sysctl_name, TEST_VAL)
             self._send_chain(chain)
