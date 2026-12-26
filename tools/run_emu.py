@@ -14,6 +14,8 @@ def main():
                     help='Inject error: <syscall>:<n> (e.g. read:2 fails 2nd read)')
     ap.add_argument('--clobber-r8', action='store_true',
                     help='Poison R8/R9 after syscalls (PS5 2.xx kernel behavior)')
+    ap.add_argument('--cancel-test', action='store_true',
+                    help='Replace stage_done with a cancel+sysctlbyname chain')
     args = ap.parse_args()
 
     fw = args.firmware
@@ -179,6 +181,7 @@ def main():
                         self.CHAIN_A = N + buf_off + 0x7E90
                         self.CHAIN_B = CHAIN_B
                         self._next_dest = 'B'; self.fw = fw
+                        self.diag = False
                     def _cur_dest(self):
                         return self.CHAIN_B if self._next_dest == 'B' else self.CHAIN_A
                     def _new_rop(self, base_off=0x50):
@@ -186,13 +189,26 @@ def main():
                         return _rop.Rop(self.N, self.LC, self.LK, dest + base_off,
                                         conn_fd_loc=self.CONN_FD_LOC)
                 o = _Orch()
-                done_chain = o.stage_done('EMU DONE')
-                done_wrapped = wrap(done_chain, CHAIN_B)
+                if args.cancel_test:
+                    import struct as _st
+                    # Build a chain that exercises aio_cancel + sysctlbyname
+                    # to verify chain construction without real hardware
+                    o.diag = True
+                    gids = _st.pack('<I', 0xAAAA0000)
+                    test_chain = o.stage_cancel_and_test(
+                        gids, 0, 'kern.smp.cpus', 0x41414141)
+                    done_wrapped = wrap(test_chain, CHAIN_B)
+                    print(f'  cancel_test chain: {len(test_chain)}B')
+                else:
+                    done_chain = o.stage_done('EMU DONE')
+                    done_wrapped = wrap(done_chain, CHAIN_B)
                 if len(done_wrapped) <= 0xC000:
                     done_wrapped = done_wrapped.ljust(0xC000, b'\x00')
                 with open(os.path.join(fw_dir, 'stage_done.bin'), 'wb') as f:
                     f.write(done_wrapped)
         except Exception as e4:
+            if args.cancel_test:
+                raise
             pass  # relapse offsets may not exist for all FWs
     except Exception as e:
         print(f'Warning: could not generate packet files: {e}')

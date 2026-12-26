@@ -2156,6 +2156,8 @@ phase1_done:
                 lk_bp_install_at(N_BASE + OFF.thread_exit, "thread_exit");
             if (OFF.sync_signal)
                 lk_bp_install_at(N_BASE + OFF.sync_signal, "sync_signal");
+            if (LK_OFF.sysctlbyname)
+                lk_bp_install_at(LK_BASE + LK_OFF.sysctlbyname, "sysctlbyname");
             printf("  Live TCP: real sockets, %d syscall patches, %d N breakpoints\n",
                    g_syscall_patch_count, g_lk_bp_count);
 
