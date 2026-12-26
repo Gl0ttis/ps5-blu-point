@@ -110,7 +110,11 @@ class RelapseOrchestrator(RelapseStageMixin):
         if ro is None:
             raise ValueError(f'No relapse offsets for firmware {fw}')
         self.ro = ro
-        self.tune = RELAPSE_TUNE
+        self.tune = dict(RELAPSE_TUNE)
+        required = (ro['oid_original_kind'] >> 24) - (ro['oid_writable_kind'] >> 24)
+        min_waiters = required + 2
+        if self.tune['waiters'] < min_waiters:
+            self.tune['waiters'] = min_waiters
 
         buf_off = rop.N_BUF_RECV
         self.BUF = N + buf_off

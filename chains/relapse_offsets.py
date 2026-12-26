@@ -15,9 +15,10 @@ _RELAPSE_COMMON = {
                'eboot': 0x00, 'segments': 0x40, 'seg_addr': 0x08, 'seg_size': 0x10},
 }
 
-def _relapse(oid_a, oid_b, oid_c, walk_counter, node_mutex, rodata_probe):
+def _relapse(oid_a, oid_b, oid_c, walk_counter, node_mutex, rodata_probe,
+             writable_kind=0x7F048002):
     return {
-        'oid_original_kind': 0x80048002, 'oid_writable_kind': 0x70048002,
+        'oid_original_kind': 0x80048002, 'oid_writable_kind': writable_kind,
         'oid_a': oid_a, 'oid_b': oid_b, 'oid_c': oid_c,
         'walk_counter': walk_counter, 'walk_counter_mib': [9, 7],
         'node_mutex': node_mutex,
@@ -33,6 +34,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE1E0, 'visible': 0x034BE300},
         oid_c={'kind': 0x034BE44C, 'arg1': 0x034BE450, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16A88, rodata_probe=0x01F5E51A,
+        writable_kind=0x70048002,
     ),
     '2.20': _relapse(
         oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
@@ -41,6 +43,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
         oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5DF93,
+        writable_kind=0x70048002,
     ),
     '2.25': _relapse(
         oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
@@ -49,6 +52,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
         oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E9E8,
+        writable_kind=0x70048002,
     ),
     '2.26': _relapse(
         oid_a={'kind': 0x034BE4EC, 'kindByte3': 0x034BE4EF, 'arg1': 0x034BE4F0,
@@ -57,6 +61,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE2E0, 'visible': 0x034BE400},
         oid_c={'kind': 0x034BE54C, 'arg1': 0x034BE550, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E308,
+        writable_kind=0x70048002,
     ),
     '2.30': _relapse(
         oid_a={'kind': 0x034BE66C, 'kindByte3': 0x034BE66F, 'arg1': 0x034BE670,
@@ -65,6 +70,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE460, 'visible': 0x034BE580},
         oid_c={'kind': 0x034C950C, 'arg1': 0x034C9510, 'arg1Value': 0x0822267C, 'mib': [9, 8]},
         walk_counter=0x08222678, node_mutex=0x027BDFF8, rodata_probe=0x01F5EF43,
+        writable_kind=0x70048002,
     ),
     '2.50': _relapse(
         oid_a={'kind': 0x034BE6AC, 'kindByte3': 0x034BE6AF, 'arg1': 0x034BE6B0,
@@ -73,6 +79,7 @@ RELAPSE_OFFSETS = {
                'arg1Value': 0x034BE4A0, 'visible': 0x034BE5C0},
         oid_c={'kind': 0x034BE70C, 'arg1': 0x034BE710, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5E5A1,
+        writable_kind=0x70048002,
     ),
     '3.00': _relapse(
         oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
@@ -496,7 +503,7 @@ for _fw2, _off2 in RELAPSE_OFFSETS.items():
         _off2['dynlib'] = {**_off2['dynlib'], 'status': 0x118}
 
 RELAPSE_TUNE = {
-    'waiters': 18,
+    'waiters': 10,
     'requests': 13,
     'churn_before': 32,
     'churn_after': 256,
