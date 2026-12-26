@@ -471,6 +471,7 @@ class RelapseStageMixin:
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
+        r.set_r8(0)
         na_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
@@ -485,6 +486,7 @@ class RelapseStageMixin:
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
+        r.set_r8(0)
         nr_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf + 4); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
@@ -514,6 +516,7 @@ class RelapseStageMixin:
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
+        r.set_r8(0)
         na_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf + 4); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
@@ -545,6 +548,7 @@ class RelapseStageMixin:
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
+        r.set_r8(0)
         na_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
@@ -558,6 +562,7 @@ class RelapseStageMixin:
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
+        r.set_r8(0)
         nr_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf + 4); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
