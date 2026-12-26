@@ -542,12 +542,14 @@ class RelapseStageMixin:
         r.pop_rdi(0)
         r.pop_rdx(states_buf); r.pop_rsi(1)
         r.call_lk('aio_multi_cancel')
+        self._diag_marker(r, b'C:CANCLD')
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
         na_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(lenp); r.pop_rsi(out_buf); r.pop_rcx(0)
         r.call_lk('sysctlbyname')
+        self._diag_marker(r, b'C:READ1 ')
         r.pop_rax(test_value)
         r.pop_rdi(val_buf); r.store()
         r.align()
@@ -555,6 +557,7 @@ class RelapseStageMixin:
         nw_slot = r.pos() + 8
         r.pop_rdi(0); r.pop_rdx(0); r.pop_rsi(0); r.pop_rcx(val_buf)
         r.call_lk('sysctlbyname')
+        self._diag_marker(r, b'C:WRITE ')
         r.pop_rax(4)
         r.pop_rdi(lenp); r.store()
         r.align()
