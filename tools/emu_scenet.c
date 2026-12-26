@@ -68,11 +68,12 @@ static struct {
     uint32_t kindByte3_rva;   /* RVA of OID A kind byte 3 (race target) */
     uint32_t deadSink_rva;    /* RVA of OID A deadSink byte */
     uint32_t arg1Value_rva;   /* RVA of OID A's integer value */
-    uint8_t  kind_byte3;      /* shadow of the kind byte (starts 0x80) */
-    uint8_t  deadSink_byte;   /* shadow of the deadSink byte */
+    uint8_t  kind_byte3;      /* shadow of the kind byte (loaded from kernel) */
+    uint8_t  deadSink_byte;   /* shadow of the deadSink byte (loaded from kernel) */
     int32_t  sysctl_value;    /* simulated kern.smp.cpus value */
     int      cancel_count;    /* how many aio_cancels have fired */
-} g_sysctl_sim = {0, 0, 0, 0x80, 0xFF, 16, 0};
+    int      enforce_secure;  /* check CTLFLAG_SECURE (2.xx behavior) */
+} g_sysctl_sim = {0, 0, 0, 0x80, 0xFF, 16, 0, 0};
 
 static int parse_offset(const char *arg) {
     char key[64];
@@ -459,7 +460,7 @@ static void phase4_sigtrap_handler(int sig, siginfo_t *si, void *ctx) {
                 int secure   = (g_sysctl_sim.kind_byte3 & 0x08) != 0;
 
                 if (is_write) {
-                    if (!writable || secure) {
+                    if (!writable || (secure && g_sysctl_sim.enforce_secure)) {
                         bp_ret = -1;  /* EPERM */
                         uc->uc_mcontext.gregs[REG_EFL] |= 1ULL; /* CF=1 */
                         if (g_verbose)
@@ -1547,6 +1548,59 @@ int main(int argc, char **argv) {
     if (OFF.timer_mgr == 0 || OFF.build_request == 0 || OFF.buf_recv == 0) {
         fprintf(stderr, "Missing required offsets. Use run_emu.py wrapper.\n");
         return 1;
+    }
+
+    /* Load initial sysctl OID bytes from the kernel ELF/bin */
+    if (g_sysctl_sim.kindByte3_rva) {
+        char kpath[512];
+        snprintf(kpath, sizeof(kpath), "%s/x86_kernel.elf", fw_dir);
+        FILE *kf = fopen(kpath, "rb");
+        if (!kf) { snprintf(kpath, sizeof(kpath), "%s/x86_kernel.bin", fw_dir); kf = fopen(kpath, "rb"); }
+        if (kf) {
+            /* For ELF: parse phdrs to find the segment, read the byte.
+               For raw bin: RVA is the file offset directly. */
+            uint8_t magic[4];
+            fread(magic, 1, 4, kf);
+            if (magic[0]==0x7f && magic[1]=='E' && magic[2]=='L' && magic[3]=='F') {
+                /* ELF: find base from first PT_LOAD, then locate the byte */
+                uint64_t e_phoff; uint16_t e_phentsize, e_phnum;
+                fseek(kf, 32, SEEK_SET); fread(&e_phoff, 8, 1, kf);
+                fseek(kf, 54, SEEK_SET); fread(&e_phentsize, 2, 1, kf);
+                fread(&e_phnum, 2, 1, kf);
+                uint64_t base = 0;
+                for (int i = 0; i < e_phnum; i++) {
+                    uint32_t p_type; uint64_t p_offset, p_vaddr, p_filesz, p_memsz;
+                    fseek(kf, e_phoff + i * e_phentsize, SEEK_SET);
+                    fread(&p_type, 4, 1, kf);
+                    fseek(kf, e_phoff + i * e_phentsize + 8, SEEK_SET);
+                    fread(&p_offset, 8, 1, kf); fread(&p_vaddr, 8, 1, kf);
+                    fseek(kf, 8, SEEK_CUR); fread(&p_filesz, 8, 1, kf); fread(&p_memsz, 8, 1, kf);
+                    if (p_type != 1) continue;
+                    if (!base) base = p_vaddr;
+                    uint64_t target = base + g_sysctl_sim.kindByte3_rva;
+                    if (p_vaddr <= target && target < p_vaddr + p_filesz) {
+                        fseek(kf, p_offset + (target - p_vaddr), SEEK_SET);
+                        fread(&g_sysctl_sim.kind_byte3, 1, 1, kf);
+                    }
+                    uint64_t ds_target = base + g_sysctl_sim.deadSink_rva;
+                    if (p_vaddr <= ds_target && ds_target < p_vaddr + p_filesz) {
+                        fseek(kf, p_offset + (ds_target - p_vaddr), SEEK_SET);
+                        fread(&g_sysctl_sim.deadSink_byte, 1, 1, kf);
+                    }
+                }
+            } else {
+                /* Raw bin: direct offset */
+                fseek(kf, g_sysctl_sim.kindByte3_rva, SEEK_SET);
+                fread(&g_sysctl_sim.kind_byte3, 1, 1, kf);
+                fseek(kf, g_sysctl_sim.deadSink_rva, SEEK_SET);
+                fread(&g_sysctl_sim.deadSink_byte, 1, 1, kf);
+            }
+            fclose(kf);
+            g_sysctl_sim.enforce_secure = (g_sysctl_sim.kind_byte3 == 0x80);
+            printf("  Sysctl sim: kind_byte3=0x%02x deadSink=0x%02x secure=%s (from kernel)\n",
+                   g_sysctl_sim.kind_byte3, g_sysctl_sim.deadSink_byte,
+                   g_sysctl_sim.enforce_secure ? "enforced" : "ignored");
+        }
     }
 
     printf("═══════════════════════════════════════════════════\n");
