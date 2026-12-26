@@ -12,6 +12,8 @@ def main():
     ap.add_argument('--emu', default=None, help='Path to emu_scenet binary')
     ap.add_argument('--fault', default=None,
                     help='Inject error: <syscall>:<n> (e.g. read:2 fails 2nd read)')
+    ap.add_argument('--clobber-r8', action='store_true',
+                    help='Poison R8/R9 after syscalls (PS5 2.xx kernel behavior)')
     args = ap.parse_args()
 
     fw = args.firmware
@@ -91,6 +93,8 @@ def main():
 
     if args.fault:
         cmd.append(f'--fault={args.fault}')
+    if args.clobber_r8:
+        cmd.append('--clobber-r8')
 
     # Generate packet files for the emulator tests
     try:

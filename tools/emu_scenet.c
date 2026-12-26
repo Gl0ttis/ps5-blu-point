@@ -132,6 +132,9 @@ static struct {
     int count;      /* running counter */
     int fired;      /* set when the fault was injected */
 } g_fault = {0};
+static int g_clobber_r8 = 0; /* --clobber-r8: validate R8 on sysctlbyname (PS5 2.xx behavior) */
+static uint64_t g_last_r8 = 0; /* R8 value from the most recent syscall (for diagnostics) */
+static int g_last_sysno = 0;
 #define MAX_SYSCALL_PATCHES 512
 static uint64_t g_syscall_addrs[MAX_SYSCALL_PATCHES];
 static int g_syscall_patch_count = 0;
@@ -149,6 +152,7 @@ static int g_syscall_patch_count = 0;
 #define PS5_SYS_SETSOCKOPT 105
 #define PS5_SYS_SOCKETPAIR 135
 #define PS5_SYS_SYSCTL     202
+#define PS5_SYS_SYSCTLBYNAME 570
 #define PS5_SYS_MMAP       477
 #define PS5_SYS_JITSHM     533
 #define PS5_SYS_AIO_POLL   664
@@ -347,6 +351,21 @@ static void phase4_sigill_handler(int sig, siginfo_t *si, void *ctx) {
         } else if (sysno == PS5_SYS_SYSCTL) {
             ret_val = 0;
             if (g_verbose) fprintf(stderr, "  [SYSCALL] __sysctl()\n");
+        } else if (sysno == PS5_SYS_SYSCTLBYNAME) {
+            /* sysctlbyname(name, oldp, oldlenp, newp, newlen)
+               → RDI=name, RSI=oldp, RDX=oldlenp, R10=newp, R8=newlen
+               Kernel panics if newp==NULL && newlen!=0 on 2.xx. */
+            if (g_clobber_r8 && r10 == 0 && r8 != 0) {
+                g_crashed = 1;
+                fprintf(stderr, "  [CRASH] sysctlbyname: newp=NULL but newlen=0x%lx "
+                        "(stale R8 from syscall %d — would panic on PS5 2.xx)\n",
+                        r8, g_last_sysno);
+                siglongjmp(g_crash_jmp, SIGSEGV);
+            }
+            ret_val = 0;
+            if (g_verbose)
+                fprintf(stderr, "  [SYSCALL] sysctlbyname(oldp=0x%lx, newp=0x%lx, newlen=0x%lx)\n",
+                        rsi, r10, r8);
         } else if (sysno == PS5_SYS_JITSHM) {
             ret_val = g_phase4_next_fd++;
             if (g_verbose) fprintf(stderr, "  [SYSCALL] jitshm_create() → %lu\n", ret_val);
@@ -366,6 +385,8 @@ static void phase4_sigill_handler(int sig, siginfo_t *si, void *ctx) {
         /* Clear carry flag (CF) to indicate success — LK wrappers check
            `jb error_handler` after syscall which branches on CF=1 */
         uc->uc_mcontext.gregs[REG_EFL] &= ~1ULL;
+        g_last_sysno = (int)sysno;
+        g_last_r8 = r8;
         /* Skip ud2 (2 bytes) → land on the instruction after `syscall` */
         uc->uc_mcontext.gregs[REG_RIP] = rip + 2;
         return;
@@ -1423,6 +1444,10 @@ int main(int argc, char **argv) {
     for (int i = 2; i < argc; i++) {
         if (strcmp(argv[i], "-v") == 0) g_verbose = 1;
         else if (strcmp(argv[i], "-vv") == 0) g_verbose = 2;
+        else if (strcmp(argv[i], "--clobber-r8") == 0) {
+            g_clobber_r8 = 1;
+            fprintf(stderr, "  R8/R9 clobber enabled (PS5 2.xx syscall behavior)\n");
+        }
         else if (strncmp(argv[i], "--fault=", 8) == 0) {
             /* --fault=<name>:<n> — inject error on the Nth call of <name>.
                Names: socket, read, write, close, pipe2, mmap, recvfrom */
