@@ -993,9 +993,7 @@ class RelapseOrchestrator(RelapseStageMixin):
             self._send_chain(chain)
             _recv_exact(self.conn, 4)
 
-            needs_churn = (required_decrements <= 1)
             chain = self.stage_race_fire(group_count,
-                                         uaf_only=(use_sendmsg and not needs_churn),
                                          skip_aio_spray=use_sendmsg)
             self._send_chain(chain)
             rv_data = _recv_exact(self.conn, 8)
