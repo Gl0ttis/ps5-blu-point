@@ -930,7 +930,7 @@ class RelapseOrchestrator(RelapseStageMixin):
         self._send_chain(chain)
         _recv_exact(conn, 4)
 
-        chain = self.stage_race_fire(group_count, uaf_only=False)
+        chain = self.stage_race_fire(group_count)
         self._send_chain(chain)
         rv_data = _recv_exact(conn, 8)
         wait_rv = struct.unpack_from('<i', rv_data, 0)[0]
