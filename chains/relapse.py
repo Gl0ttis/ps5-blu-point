@@ -383,6 +383,7 @@ class RelapseOrchestrator(RelapseStageMixin):
 
         # ── Setup sendmsg spray (if needed) ──
         if self.tune['spray_mode'] == 'sendmsg':
+            self.tune['requests'] = group_count
             chain = self.stage_pin_cpu()
             self._send_chain(chain)
             _phase('pin_cpu')
