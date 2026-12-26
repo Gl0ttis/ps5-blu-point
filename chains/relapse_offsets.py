@@ -87,7 +87,7 @@ RELAPSE_OFFSETS = {
         oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
                'arg1Value': 0x0256D520, 'visible': 0x0256D640},
         oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
-        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB90EF,
+        walk_counter=0x072B9228, node_mutex=0x0186E9F8, rodata_probe=0x00FB90EF,
     ),
     '3.10': _relapse(
         oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
@@ -95,7 +95,7 @@ RELAPSE_OFFSETS = {
         oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
                'arg1Value': 0x0256D520, 'visible': 0x0256D640},
         oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
-        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB889F,
+        walk_counter=0x072B9228, node_mutex=0x0186E9F8, rodata_probe=0x00FB889F,
     ),
     '3.20': _relapse(
         oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
@@ -103,7 +103,7 @@ RELAPSE_OFFSETS = {
         oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
                'arg1Value': 0x0256D520, 'visible': 0x0256D640},
         oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
-        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB8C4C,
+        walk_counter=0x072B9228, node_mutex=0x0186E9F8, rodata_probe=0x00FB8C4C,
     ),
     '3.21': _relapse(
         oid_a={'kind': 0x0256D72C, 'kindByte3': 0x0256D72F, 'arg1': 0x0256D730,
@@ -111,7 +111,7 @@ RELAPSE_OFFSETS = {
         oid_b={'kind': 0x0256D604, 'kindByte3': 0x0256D607, 'arg1': 0x0256D608,
                'arg1Value': 0x0256D520, 'visible': 0x0256D640},
         oid_c={'kind': 0x0256D78C, 'arg1': 0x0256D790, 'arg1Value': 0x072B922C, 'mib': [9, 8]},
-        walk_counter=0x072B9228, node_mutex=0x00C70C20, rodata_probe=0x00FB8A70,
+        walk_counter=0x072B9228, node_mutex=0x0186E9F8, rodata_probe=0x00FB8A70,
     ),
     '4.00': _relapse(
         oid_a={'kind': 0x0260FD6C, 'kindByte3': 0x0260FD6F, 'arg1': 0x0260FD70,
