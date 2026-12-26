@@ -1432,12 +1432,12 @@ LK_WRAPPERS = {
 # Kernel — KASLR leak + allproc walk
 # ═══════════════════════════════════════════════════════════════════
 KERNEL = {
-    '2.00':  {'rtmsg2_ret': 0x9cc812, 'cpus': 0x34be3d0, 'ntpadj': 0x1c16a88, 'allproc': 0x31383a8},
-    '2.20':  {'rtmsg2_ret': 0x9cccd2, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
-    '2.25':  {'rtmsg2_ret': 0x9ccd82, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
-    '2.26':  {'rtmsg2_ret': 0x9ccdb2, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
-    '2.30':  {'rtmsg2_ret': 0x9cd082, 'cpus': 0x34be650, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138628},
-    '2.50':  {'rtmsg2_ret': 0x9cd322, 'cpus': 0x34be690, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138648},
+    '2.00':  {'rtmsg2_ret': 0x9cd053, 'cpus': 0x34be3d0, 'ntpadj': 0x1c16a88, 'allproc': 0x31383a8},
+    '2.20':  {'rtmsg2_ret': 0x9cd513, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
+    '2.25':  {'rtmsg2_ret': 0x9cd5c3, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
+    '2.26':  {'rtmsg2_ret': 0x9cd5f3, 'cpus': 0x34be4d0, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138488},
+    '2.30':  {'rtmsg2_ret': 0x9cd8c3, 'cpus': 0x34be650, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138628},
+    '2.50':  {'rtmsg2_ret': 0x9cdb63, 'cpus': 0x34be690, 'ntpadj': 0x1c16ae8, 'allproc': 0x3138648},
     '3.00':  {'rtmsg2_ret': 0xa1ab8a, 'cpus': 0x256d710, 'ntpadj': 0x186e9f8, 'allproc': 0x333dc58},
     '3.10':  {'rtmsg2_ret': 0xa1abca, 'cpus': 0x256d710, 'ntpadj': 0x186e9f8, 'allproc': 0x333dc58},
     '3.20':  {'rtmsg2_ret': 0xa1b08a, 'cpus': 0x256d710, 'ntpadj': 0x186e9f8, 'allproc': 0x333dc58},
