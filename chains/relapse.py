@@ -342,9 +342,12 @@ class RelapseOrchestrator(RelapseStageMixin):
         _phase('park_workers')
 
         # ── Setup AIO requests ──
+        waiter_count = t['waiters']
+        setup_batches = (waiter_count + 3) // 4
         all_ids = []
-        for bi in range(3):
-            chain = self.stage_setup_batch(bi, n_per_batch=4)
+        for bi in range(setup_batches):
+            n_per_batch = min(4, waiter_count - bi * 4)
+            chain = self.stage_setup_batch(bi, n_per_batch=n_per_batch)
             self._send_chain(chain)
             hdr = _recv_exact(conn, 4)
             n = _u32(hdr)
@@ -362,11 +365,11 @@ class RelapseOrchestrator(RelapseStageMixin):
 
         _phase('setup_batches')
 
-        if len(all_ids) < 10:
+        if len(all_ids) < waiter_count:
             self._send_chain(self.stage_done('SETUP FAIL', halt=True))
             return False
 
-        group_count = min(len(all_ids), 10)
+        group_count = min(len(all_ids), waiter_count)
         group_ids = bytearray(group_count * 4)
         for i in range(group_count):
             struct.pack_into('<I', group_ids, i * 4, all_ids[i])
