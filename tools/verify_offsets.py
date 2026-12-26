@@ -248,42 +248,52 @@ def _find_calls_to(data, segments, kbase, ret_va, target_va):
     return calls
 
 
-def verify_kernel(fw, verbose=True):
-    """Verify KERNEL offsets against the actual x86_kernel.elf."""
-    fw_dir = os.path.join(FIRMWARE_DIR, fw)
-    ko = KERNEL.get(fw)
-    if not ko:
-        return None
-
+def _load_kernel(fw_dir):
+    """Load a kernel ELF or raw dump, returning (data, segments, kbase) or None."""
     kpath = os.path.join(fw_dir, 'x86_kernel.elf')
+    if not os.path.exists(kpath):
+        kpath = os.path.join(fw_dir, 'x86_kernel.bin')
     if not os.path.exists(kpath):
         return None
 
     with open(kpath, 'rb') as f:
         data = f.read()
-    if data[:4] != b'\x7fELF':
+
+    if data[:4] == b'\x7fELF':
+        e_phoff = struct.unpack_from('<Q', data, 32)[0]
+        e_phentsize = struct.unpack_from('<H', data, 54)[0]
+        e_phnum = struct.unpack_from('<H', data, 56)[0]
+        segments = []
+        for i in range(e_phnum):
+            off = e_phoff + i * e_phentsize
+            p_type = struct.unpack_from('<I', data, off)[0]
+            if p_type != 1: continue
+            p_flags = struct.unpack_from('<I', data, off + 4)[0]
+            p_offset = struct.unpack_from('<Q', data, off + 8)[0]
+            p_vaddr = struct.unpack_from('<Q', data, off + 16)[0]
+            p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
+            p_memsz = struct.unpack_from('<Q', data, off + 40)[0]
+            segments.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
+        if not segments:
+            return None
+        return data, segments, segments[0][0]
+    else:
+        kbase = 0xffffffff80210000
+        segments = [(kbase, 0, len(data), len(data), 0x7)]
+        return data, segments, kbase
+
+
+def verify_kernel(fw, verbose=True):
+    """Verify KERNEL offsets against the actual kernel (ELF or raw dump)."""
+    fw_dir = os.path.join(FIRMWARE_DIR, fw)
+    ko = KERNEL.get(fw)
+    if not ko:
         return None
 
-    e_phoff = struct.unpack_from('<Q', data, 32)[0]
-    e_phentsize = struct.unpack_from('<H', data, 54)[0]
-    e_phnum = struct.unpack_from('<H', data, 56)[0]
-
-    segments = []
-    for i in range(e_phnum):
-        off = e_phoff + i * e_phentsize
-        p_type = struct.unpack_from('<I', data, off)[0]
-        if p_type != 1: continue
-        p_flags = struct.unpack_from('<I', data, off + 4)[0]
-        p_offset = struct.unpack_from('<Q', data, off + 8)[0]
-        p_vaddr = struct.unpack_from('<Q', data, off + 16)[0]
-        p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
-        p_memsz = struct.unpack_from('<Q', data, off + 40)[0]
-        segments.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
-
-    if not segments:
+    loaded = _load_kernel(fw_dir)
+    if loaded is None:
         return None
-
-    kbase = segments[0][0]
+    data, segments, kbase = loaded
     passed = 0
     failed = 0
 
@@ -369,41 +379,16 @@ def verify_kernel(fw, verbose=True):
 
 
 def verify_relapse_kernel(fw, verbose=True):
-    """Verify relapse OID/rodata offsets against the kernel ELF."""
+    """Verify relapse OID/rodata offsets against the kernel (ELF or raw dump)."""
     fw_dir = os.path.join(FIRMWARE_DIR, fw)
     ro = RELAPSE_OFFSETS.get(fw)
     if not ro:
         return None
 
-    kpath = os.path.join(fw_dir, 'x86_kernel.elf')
-    if not os.path.exists(kpath):
+    loaded = _load_kernel(fw_dir)
+    if loaded is None:
         return None
-
-    with open(kpath, 'rb') as f:
-        data = f.read()
-    if data[:4] != b'\x7fELF':
-        return None
-
-    e_phoff = struct.unpack_from('<Q', data, 32)[0]
-    e_phentsize = struct.unpack_from('<H', data, 54)[0]
-    e_phnum = struct.unpack_from('<H', data, 56)[0]
-
-    segments = []
-    for i in range(e_phnum):
-        off = e_phoff + i * e_phentsize
-        p_type = struct.unpack_from('<I', data, off)[0]
-        if p_type != 1: continue
-        p_flags = struct.unpack_from('<I', data, off + 4)[0]
-        p_offset = struct.unpack_from('<Q', data, off + 8)[0]
-        p_vaddr = struct.unpack_from('<Q', data, off + 16)[0]
-        p_filesz = struct.unpack_from('<Q', data, off + 32)[0]
-        p_memsz = struct.unpack_from('<Q', data, off + 40)[0]
-        segments.append((p_vaddr, p_offset, p_filesz, p_memsz, p_flags))
-
-    if not segments:
-        return None
-
-    kbase = segments[0][0]
+    data, segments, kbase = loaded
     passed = 0
     failed = 0
 
