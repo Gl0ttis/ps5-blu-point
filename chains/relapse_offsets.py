@@ -30,7 +30,7 @@ RELAPSE_OFFSETS = {
         oid_a={'kind': 0x034BE3EC, 'kindByte3': 0x034BE3EF, 'arg1': 0x034BE3F0,
                'arg1Byte1': 0x034BE3F1, 'arg1Value': 0x034BE3C8, 'deadSink': 0x034BE3F8},
         oid_b={'kind': 0x034BE2C4, 'kindByte3': 0x034BE2C7, 'arg1': 0x034BE2C8,
-               'arg1Value': 0x034BE1E0, 'visible': 0x034BE308},
+               'arg1Value': 0x034BE1E0, 'visible': 0x034BE300},
         oid_c={'kind': 0x034BE44C, 'arg1': 0x034BE450, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
         walk_counter=0x081E2A68, node_mutex=0x01C16A88, rodata_probe=0x01F5E51A,
     ),
@@ -63,8 +63,8 @@ RELAPSE_OFFSETS = {
                'arg1Byte1': 0x034BE671, 'arg1Value': 0x034BE648, 'deadSink': 0x034BE678},
         oid_b={'kind': 0x034BE544, 'kindByte3': 0x034BE547, 'arg1': 0x034BE548,
                'arg1Value': 0x034BE460, 'visible': 0x034BE580},
-        oid_c={'kind': 0x034BE6CC, 'arg1': 0x034BE6D0, 'arg1Value': 0x081E2A6C, 'mib': [9, 8]},
-        walk_counter=0x081E2A68, node_mutex=0x01C16AE8, rodata_probe=0x01F5EF43,
+        oid_c={'kind': 0x034C950C, 'arg1': 0x034C9510, 'arg1Value': 0x0822267C, 'mib': [9, 8]},
+        walk_counter=0x08222678, node_mutex=0x027BDFF8, rodata_probe=0x01F5EF43,
     ),
     '2.50': _relapse(
         oid_a={'kind': 0x034BE6AC, 'kindByte3': 0x034BE6AF, 'arg1': 0x034BE6B0,
@@ -478,7 +478,9 @@ RELAPSE_OFFSETS = {
 
 for _fw, _off in RELAPSE_OFFSETS.items():
     _maj = int(_fw.split('.')[0])
-    if _maj < 6:
+    if _maj < 3:
+        _off['proc_aio_info'] = 0x0BC8
+    elif _maj < 6:
         _off['proc_aio_info'] = 0x0C00
     elif _maj < 7:
         _off['proc_aio_info'] = 0x0C28
@@ -488,6 +490,10 @@ for _fw, _off in RELAPSE_OFFSETS.items():
         _off['proc_aio_info'] = 0x0C40
     else:
         _off['proc_aio_info'] = 0x0C48
+
+for _fw2, _off2 in RELAPSE_OFFSETS.items():
+    if int(_fw2.split('.')[0]) < 7:
+        _off2['dynlib'] = {**_off2['dynlib'], 'status': 0x118}
 
 RELAPSE_TUNE = {
     'waiters': 10,

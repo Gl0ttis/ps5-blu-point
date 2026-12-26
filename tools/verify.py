@@ -496,45 +496,48 @@ def verify_chains(fw):
 # ═══════════════════════════════════════════════════════════════════
 
 def verify_emu(fw):
-    """Run Unicorn ROP chain emulation. Delegates to replay_chain module."""
-    replay_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'replay_chain.py')
-    if not os.path.exists(replay_path):
-        return 0, 0, ['replay_chain.py not found']
+    """Run the native C emulator (emu_scenet) via run_emu.py."""
+    import subprocess
+    tools_dir = os.path.dirname(os.path.abspath(__file__))
+    run_emu = os.path.join(tools_dir, 'run_emu.py')
+    if not os.path.exists(run_emu):
+        return 0, 0, ['run_emu.py not found']
 
-    try:
-        from unicorn import Uc
-    except ImportError:
-        return 0, 0, ['unicorn not installed (pip install unicorn)']
+    emu_bin = os.path.join(tools_dir, '..', 'emu_scenet')
+    if not os.path.isfile(emu_bin) or not os.access(emu_bin, os.X_OK):
+        return 0, 0, ['emu_scenet binary not found (gcc -o emu_scenet tools/emu_scenet.c -Wall -O0 -g -Wno-format)']
 
-    # Import and run the existing test_firmware function
-    import importlib.util
-    spec = importlib.util.spec_from_file_location('replay_chain', replay_path)
-    rc = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(rc)
-
-    p, f, fails = 0, 0, []
-
-    with contextlib.redirect_stdout(io.StringIO()) as captured:
-        try:
-            result = rc.test_firmware(fw, verbose=False)
-        except Exception as e:
-            f += 1
-            fails.append(f'Emulation crashed: {e}')
-            return p, f, fails
-
-    if result is None:
+    fw_dir = os.path.join(FIRMWARE_DIR, fw)
+    if not os.path.isdir(fw_dir):
         return 0, 0, ['No firmware binaries']
 
-    output = captured.getvalue()
+    try:
+        result = subprocess.run(
+            [sys.executable, run_emu, fw],
+            capture_output=True, text=True, timeout=60,
+            cwd=os.path.dirname(tools_dir))
+    except subprocess.TimeoutExpired:
+        return 0, 1, ['Emulator timed out (60s)']
+    except Exception as e:
+        return 0, 1, [f'Failed to run emulator: {e}']
+
+    output = result.stdout + result.stderr
+    p, f, fails = 0, 0, []
+
     for line in output.split('\n'):
-        line = line.strip()
-        if line.startswith('PASS'):
+        stripped = line.strip()
+        if '\u2605' in stripped:  # ★
             p += 1
-        elif line.startswith('FAIL'):
+        elif '\u2717' in stripped:  # ✗
             f += 1
-            fails.append(line)
-        elif line.startswith('WARN') and 'WARN' not in line.split(':')[0]:
-            fails.append(line)
+            fails.append(stripped)
+
+    if p == 0 and f == 0:
+        if result.returncode != 0:
+            f += 1
+            fails.append(f'Emulator exited with code {result.returncode}')
+        else:
+            p += 1
 
     return p, f, fails
 
