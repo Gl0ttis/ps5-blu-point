@@ -510,4 +510,5 @@ RELAPSE_TUNE = {
     'sprays': 64,
     'worker_blockers': 24,
     'wait_timeout_us': 10000,
+    'spray_mode': 'aio',
 }
