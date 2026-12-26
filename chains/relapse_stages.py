@@ -282,7 +282,7 @@ class RelapseStageMixin:
                 r, pair_addr=pair_buf + i * 8,
                 req_buf=req_buf, sink_buf=sink_buf,
                 id_out=claim_ids + i * 4)
-        r.sleep(50000)
+        r.sleep(200000)
         r.align()
         r.pop_rdi(claim_ids); r.pop_rdx(states_buf)
         r.pop_rsi(n)
