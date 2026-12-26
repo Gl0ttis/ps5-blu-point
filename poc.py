@@ -262,7 +262,12 @@ def get_interface_ipv6():
     return None
 
 
+_mac_cache = None
+
 def get_mac_address():
+    global _mac_cache
+    if _mac_cache is not None:
+        return _mac_cache
     if IS_WINDOWS:
         for query in [
             f'(Get-NetAdapter | Where-Object InterfaceIndex -eq {_ifindex}).MacAddress',
@@ -274,18 +279,21 @@ def get_mac_address():
                     capture_output=True, text=True, timeout=5)
                 mac_str = r.stdout.strip().replace('-', ':')
                 if mac_str and len(mac_str) >= 17:
-                    return bytes.fromhex(mac_str.replace(':', ''))
+                    _mac_cache = bytes.fromhex(mac_str.replace(':', ''))
+                    return _mac_cache
             except Exception:
                 continue
         import uuid
-        return uuid.getnode().to_bytes(6, 'big')
+        _mac_cache = uuid.getnode().to_bytes(6, 'big')
+        return _mac_cache
     else:
         try:
             with open(f'/sys/class/net/{_ifname}/address') as f:
-                return bytes.fromhex(f.read().strip().replace(':', ''))
+                _mac_cache = bytes.fromhex(f.read().strip().replace(':', ''))
         except FileNotFoundError:
             import uuid
-            return uuid.getnode().to_bytes(6, 'big')
+            _mac_cache = uuid.getnode().to_bytes(6, 'big')
+        return _mac_cache
 
 
 def create_socket():
@@ -414,8 +422,10 @@ def wait_msg(sock, types, timeout=30, ra_interval=0):
             next_ra = time.time() + ra_interval
 
         rem = deadline - time.time()
+        if rem <= 0:
+            break
         if IS_WINDOWS:
-            sock.settimeout(max(0.05, min(rem, 1.0)))
+            sock.settimeout(max(0.001, min(rem, 0.1)))
             try:
                 data, addr = sock.recvfrom(4096)
             except socket.timeout:
@@ -423,7 +433,7 @@ def wait_msg(sock, types, timeout=30, ra_interval=0):
             except OSError:
                 continue
         else:
-            ready, _, _ = select.select([sock], [], [], min(rem, 1.0))
+            ready, _, _ = select.select([sock], [], [], max(0.001, min(rem, 0.1)))
             if not ready:
                 continue
             try:
