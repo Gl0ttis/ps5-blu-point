@@ -17,7 +17,7 @@ _RELAPSE_COMMON = {
 
 def _relapse(oid_a, oid_b, oid_c, walk_counter, node_mutex, rodata_probe):
     return {
-        'oid_original_kind': 0x80048002, 'oid_writable_kind': 0x7F048002,
+        'oid_original_kind': 0x80048002, 'oid_writable_kind': 0x70048002,
         'oid_a': oid_a, 'oid_b': oid_b, 'oid_c': oid_c,
         'walk_counter': walk_counter, 'walk_counter_mib': [9, 7],
         'node_mutex': node_mutex,
@@ -496,7 +496,7 @@ for _fw2, _off2 in RELAPSE_OFFSETS.items():
         _off2['dynlib'] = {**_off2['dynlib'], 'status': 0x118}
 
 RELAPSE_TUNE = {
-    'waiters': 10,
+    'waiters': 18,
     'requests': 13,
     'churn_before': 32,
     'churn_after': 256,

