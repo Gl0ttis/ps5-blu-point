@@ -633,7 +633,9 @@ SCENET = {
         'pool_start': 0x440A8, 'pool_end': 0x640A4, 'n_align': 0x04000, 'n_range': (0x800000000, 0x840000000),
         'got_memset': 0x40700, 'got_close': 0x40708,
         'plt_memcpy': 0x31480, 'plt_socketex': 0x314E0, 'plt_bind': 0x314F0, 'plt_listen': 0x31500, 'plt_accept': 0x31510,
-        'plt_read': 0x31640, 'plt_usleep': 0x31700,
+        'plt_ioctl': 0x315C0, 'plt_read': 0x31640, 'plt_usleep': 0x31700,
+        'plt_pthread_create': 0x316B0, 'plt_pthread_join': 0x316F0, 'plt_pthread_mutex_unlock': 0x31780,
+        'signal_eventloop': 0x20540, 'thread_exit': 0x01BA0, 'sync_signal': 0x01DD0, 'sync_obj_ptr': 0x40018,
     },
 }
 # ═══════════════════════════════════════════════════════════════════
@@ -975,6 +977,12 @@ LC_GADGETS = {
         'pivot': 0x39B42, 'store': 0x18267, 'load_rdi': 0x360F0, 'ret': 0x33CA3,
         'pop_rbx_r14': 0x3B107, 'add_rax_rdi': 0x409F8, 'call_rax': 0x00051, 'jmp_rax': 0x00092,
         'memset_entry': 0x14700,
+    },
+    '14.00': {
+        'pop_rdi': 0x33DE2, 'pop_rsi': 0x3B0D9, 'pop_rdx': 0x5AC63, 'pop_rax': 0x465DE, 'pop_rcx': 0x46B03,
+        'pivot': 0x39B02, 'store': 0x183C7, 'load_rdi': 0x361F0, 'ret': 0x000C7,
+        'pop_rbx_r14': 0x3B0D7, 'add_rax_rdi': 0x408F8, 'call_rax': 0x00051, 'jmp_rax': 0x00092,
+        'memset_entry': 0x14810,
     },
 }
 # ═══════════════════════════════════════════════════════════════════
@@ -1426,6 +1434,15 @@ LK_WRAPPERS = {
         'aio_submit_cmd': 0x032B0, 'aio_multi_wait': 0x031F0, 'aio_multi_poll': 0x03210, 'aio_multi_cancel': 0x03250,         'aio_submit_read': 0x175E0,
         'sysctlbyname': 0x12260, '__sysctl': 0x01170, 'jitshm_create': 0x02370,         'close_entry': 0x00490,
         'pop_rbx_r14': 0x2F3DF, 'mov_r8_rbx_call_r14': 0x2BEBE, 'clean_syscall': 0x003D7, 'kernel_dlsym': 0x36900,
+    },
+    '14.00': {
+        'read': 0x00440, 'write': 0x00460, 'close': 0x004A0, 'getpid': 0x005C0,
+        'recvfrom': 0x006E0, 'socket': 0x00BE0, 'connect': 0x00C00, 'setsockopt': 0x00CC0, 'socketpair': 0x00F40,
+        'sysctl': 0x01180, 'mmap': 0x01FC0, 'pipe2': 0x03500,
+        'aio_submit_cmd': 0x032C0, 'aio_multi_wait': 0x03200, 'aio_multi_poll': 0x03220, 'aio_multi_cancel': 0x03260,
+        'aio_submit_read': 0x17540, 'sysctlbyname': 0x121A0, '__sysctl': 0x01180,
+        'jitshm_create': 0x19590, 'close_entry': 0x004A0,
+        'pop_rbx_r14': 0x357B9, 'mov_r8_rbx_call_r14': 0x2BDBE, 'clean_syscall': 0x003E7, 'kernel_dlsym': 0x36790,
     },
 }
 # ═══════════════════════════════════════════════════════════════════
