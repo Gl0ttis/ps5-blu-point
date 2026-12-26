@@ -510,6 +510,8 @@ def verify_emu(fw):
     fw_dir = os.path.join(FIRMWARE_DIR, fw)
     if not os.path.isdir(fw_dir):
         return 0, 0, ['No firmware binaries']
+    if not os.path.exists(os.path.join(fw_dir, 'libSceNet.sprx')):
+        return 0, 0, ['No libSceNet.sprx']
 
     try:
         result = subprocess.run(
