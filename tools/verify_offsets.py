@@ -193,6 +193,61 @@ def verify_firmware(fw, verbose=True):
     return failed == 0
 
 
+def _find_func_start(data, segments, va):
+    """Scan backward from va to find the nearest function prologue (push rbp; mov rbp,rsp)."""
+    def va_to_foff(v):
+        for vaddr, foff, fsz, msz, flags in segments:
+            if vaddr <= v < vaddr + fsz:
+                return foff + (v - vaddr)
+        return None
+    prologue = b'\x55\x48\x89\xe5'
+    for delta in range(4, 0x2000):
+        check = va - delta
+        foff = va_to_foff(check)
+        if foff is not None and data[foff:foff+4] == prologue:
+            return check
+    return None
+
+
+def _find_calls_to(data, segments, kbase, ret_va, target_va):
+    """Find all E8 CALL sites to target_va within the same function as ret_va.
+
+    Scans backward from ret_va to find the function prologue (55 48 89 E5),
+    then forward to collect every CALL rel32 that resolves to target_va.
+    Returns a list of return addresses (instruction after each CALL).
+    """
+    def va_to_foff(va):
+        for vaddr, foff, fsz, msz, flags in segments:
+            if vaddr <= va < vaddr + fsz:
+                return foff + (va - vaddr)
+        return None
+
+    prologue = b'\x55\x48\x89\xe5'
+    func_va = None
+    for delta in range(0, 0x2000):
+        check_va = ret_va - delta
+        foff = va_to_foff(check_va)
+        if foff is not None and data[foff:foff+4] == prologue:
+            if delta > 4:
+                func_va = check_va
+                break
+    if func_va is None:
+        return []
+
+    calls = []
+    for scan_off in range(0, 0x1800):
+        va = func_va + scan_off
+        foff = va_to_foff(va)
+        if foff is None or foff >= len(data) - 5:
+            continue
+        if data[foff] == 0xE8:
+            rel32 = struct.unpack_from('<i', data, foff + 1)[0]
+            dest = va + 5 + rel32
+            if dest == target_va:
+                calls.append(va + 5)
+    return calls
+
+
 def verify_kernel(fw, verbose=True):
     """Verify KERNEL offsets against the actual x86_kernel.elf."""
     fw_dir = os.path.join(FIRMWARE_DIR, fw)
@@ -257,13 +312,37 @@ def verify_kernel(fw, verbose=True):
                 continue
             if foff is not None and foff >= 5 and foff < len(data):
                 pre = data[foff-5]
-                if pre == 0xE8:
-                    passed += 1
-                    if verbose:
-                        print(f'    PASS  KERNEL {name}: base+0x{rva:x} [code, after CALL]')
-                else:
+                if pre != 0xE8:
                     print(f'    FAIL  KERNEL {name}: base+0x{rva:x} byte before is 0x{pre:02x}, expected E8 (CALL)')
                     failed += 1
+                    continue
+                rel32 = struct.unpack_from('<i', data, foff - 4)[0]
+                call_target = va + rel32
+                call_target_rva = call_target - kbase
+                # rt_msg2 is called from two sites in sysctl_rtsock;
+                # scan backward to find the containing function's prologue,
+                # then forward to find both CALL sites to the same target.
+                # rt_msg2 is a local rtsock function, not a distant utility.
+                # Verify the CALL target is within ±0x1000 of the caller.
+                func_start = _find_func_start(data, segments, va)
+                if func_start and abs(call_target - func_start) > 0x1000:
+                    print(f'    FAIL  KERNEL {name}: base+0x{rva:x} CALL target 0x{call_target:x} is too far from '
+                          f'caller 0x{func_start:x} (rt_msg2 should be a local rtsock function)')
+                    failed += 1
+                    continue
+                rt_msg2_calls = _find_calls_to(data, segments, kbase, va, call_target)
+                if len(rt_msg2_calls) < 2:
+                    print(f'    WARN  KERNEL {name}: CALL 0x{call_target:x} (only {len(rt_msg2_calls)} call site(s), expected 2)')
+                    passed += 1
+                elif rt_msg2_calls[-1] != va:
+                    print(f'    FAIL  KERNEL {name}: base+0x{rva:x} is not the last CALL to rt_msg2 (0x{call_target:x})')
+                    print(f'           call sites: {", ".join("0x%x" % c for c in rt_msg2_calls)}')
+                    print(f'           expected: 0x{rt_msg2_calls[-1]:x} (offset 0x{rt_msg2_calls[-1]-kbase:x})')
+                    failed += 1
+                else:
+                    passed += 1
+                    if verbose:
+                        print(f'    PASS  KERNEL {name}: base+0x{rva:x} [CALL rt_msg2@0x{call_target:x}, site 2/{len(rt_msg2_calls)}]')
             else:
                 passed += 1
                 if verbose:
