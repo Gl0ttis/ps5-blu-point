@@ -378,7 +378,7 @@ class RelapseStageMixin:
         return r.build(auto_ending=False)
 
     def stage_race_fire(self, group_count, skip_aio_spray=False):
-        label = 'churn_only' if skip_aio_spray else 'full'
+        label = 'sendmsg' if skip_aio_spray else 'full'
         print(f'[relapse] Stage: race_fire ({label})')
         r = self._new_rop()
         self._diag_marker(r, b'S:RACE_F')
