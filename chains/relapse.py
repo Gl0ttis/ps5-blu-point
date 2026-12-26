@@ -998,12 +998,19 @@ class RelapseOrchestrator(RelapseStageMixin):
             states = _recv_exact(self.conn, group_count * 4)
 
             first_pending = -1
+            state_summary = []
             for i in range(group_count):
                 st = _u32(states, i * 4) & 0xFFFF
-                if st in (1, 2):
+                state_summary.append(st)
+                if first_pending < 0 and st in (1, 2):
                     first_pending = i
-                    break
-            print(f'    multi_wait rv={wait_rv}, first_pending={first_pending}')
+            n_pending = sum(1 for s in state_summary if s in (1, 2))
+            n_done = sum(1 for s in state_summary if s not in (1, 2))
+            print(f'    multi_wait rv={wait_rv}, first_pending={first_pending}, '
+                  f'pending={n_pending}/{group_count} done={n_done}')
+            print(f'    [diag] states: {" ".join(f"{s:x}" for s in state_summary)}')
+            if n_done == 0:
+                print(f'    [diag] all groups still pending — race window did not open')
 
             if first_pending < 0:
                 continue
