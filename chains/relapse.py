@@ -120,6 +120,8 @@ class RelapseOrchestrator(RelapseStageMixin):
             self.tune['waiters'] = min_waiters
         if required > 1 and self.tune['spray_mode'] == 'aio':
             self.tune['spray_mode'] = 'sendmsg'
+        if self.tune['spray_mode'] == 'sendmsg':
+            self.tune['requests'] = 3
         self.spray_fd = None
 
         buf_off = rop.N_BUF_RECV
