@@ -90,16 +90,16 @@ Confirms whether the OOB read and DNS stack overflow exist. No offsets needed.
 
 ```bash
 # Linux
-sudo python3 vuln_test.py --iface eth0 --target-ip 10.77.0.2
+sudo python3 vuln_test.py --iface eth0
 
 # Windows (admin PowerShell)
-python vuln_test.py --ifindex 2 --target-ip 10.77.0.2
+python vuln_test.py --ifindex 2
 
 # Test OOB leak only (non-destructive)
-sudo python3 vuln_test.py --iface eth0 --target-ip 10.77.0.2 --test oob
+sudo python3 vuln_test.py --iface eth0 --test oob
 
 # Test DNS overflow only (crashes the PS5 network stack)
-sudo python3 vuln_test.py --iface eth0 --target-ip 10.77.0.2 --test overflow
+sudo python3 vuln_test.py --iface eth0 --test overflow
 ```
 
 Then trigger **"Test Internet Connection"** on the PS5.
@@ -114,7 +114,7 @@ sudo python3 poc.py --iface eth0
 sudo python3 poc.py --iface eth0 --firmware 12.70
 
 # Windows (admin PowerShell)
-python poc.py --ifindex 2 --target-ip 10.77.0.2
+python poc.py --ifindex 2
 ```
 
 Then trigger **"Test Internet Connection"** on the PS5.
@@ -125,13 +125,13 @@ Runs the complete chain: ASLR bypass, code execution, KASLR leak, kernel privile
 
 ```bash
 # Linux (defaults to 13.20, specify --firmware for others)
-sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --payload relapse
+sudo python3 exploit.py --iface eth0 --payload relapse
 
 # Specify firmware explicitly
-sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --firmware 9.00
+sudo python3 exploit.py --iface eth0 --firmware 9.00
 
 # Dry run (stop after GOT leak, print library bases)
-sudo python3 exploit.py --iface eth0 --target-ip 10.77.0.2 --dry-run
+sudo python3 exploit.py --iface eth0 --dry-run
 ```
 
 Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~10 seconds from first Solicit.
