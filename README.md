@@ -75,7 +75,7 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `offsets.py` | Firmware-specific offsets for libSceNet, libSceLibcInternal, libkernel_sys, and kernel (57 versions) |
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
-| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, elfldr launch) |
+| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, direct elfldr load via JIT ELF parser) |
 | `tools/verify.py` | Unified offset verification: NID resolution, byte patterns, chain structure, Unicorn emulation |
 | `tools/replay_chain.py` | ROP chain replay in Unicorn with GOT resolution, syscall hooks, and fd tracking |
 | `external/` | [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader, post-escalation shellcode |
@@ -132,9 +132,16 @@ sudo python3 exploit.py --iface eth0 --firmware 9.00
 
 # Dry run (stop after GOT leak, print library bases)
 sudo python3 exploit.py --iface eth0 --dry-run
+
+# Forever mode — persistent server, jailbreaks any PS5 that connects
+sudo python3 exploit.py --iface eth0 --forever
 ```
 
-Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~10 seconds from first Solicit.
+Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~3 seconds from first Solicit.
+
+### Forever Mode
+
+`--forever` runs a persistent DHCPv6 server that stays up and jailbreaks any PS5 that sends a Solicit. Each PS5's TCP exploit phase runs in a background thread so the server can handle multiple consoles simultaneously. If a PS5 is already jailbroken (elfldr's port 9021 is open), it's skipped. Press Ctrl+C to stop.
 
 ### Finding Your Interface (Windows)
 
@@ -161,7 +168,7 @@ The full exploit completes in a single DHCPv6 exchange:
 4. **ROP Overwrite** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
 5. **TCP Pivot** — ROP opens a TCP listener, accepts a connection, reads the next-stage payload
 6. **KASLR Leak** — Route socket trick leaks a kernel return address
-7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, elfldr launch
+7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, direct elfldr load via JIT ELF parser (no kexp intermediate)
 
 ## Credits
 
