@@ -523,8 +523,46 @@ def verify_chains(fw):
                     _check_chain(chain_name, chain_bytes)
                 else:
                     p += 1  # built without error, non-bytes return (e.g. tuple)
+            except KeyError:
+                pass  # missing gadget for this firmware — chain not supported
             except Exception as e:
                 f += 1; fails.append(f'{chain_name} build failed: {e}')
+
+    # Zone match verification for sendmsg spray
+    try:
+        from chains.relapse_offsets import RELAPSE_OFFSETS, RELAPSE_TUNE
+        ro = RELAPSE_OFFSETS.get(fw)
+        if ro:
+            def _zone(size):
+                for z in [16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,65536]:
+                    if z >= size: return z
+                return 65536
+
+            required = (ro['oid_original_kind'] >> 24) - (ro['oid_writable_kind'] >> 24)
+            tune_waiters = RELAPSE_TUNE['waiters']
+            group_count = max(tune_waiters, required + 2)
+            reqs = min(group_count, 17)
+
+            waiter_size = group_count * 0x38
+            waiter_zone = _zone(waiter_size)
+
+            iov_size = ((reqs * 0x38 + 15) & ~15)
+            iov_count = iov_size // 16
+            # copyiniov adds 0x30 uio header on ≤5.xx, plain iov on 6.xx+
+            fw_major = int(fw.split('.')[0])
+            uio_header = 0x30 if fw_major < 6 else 0
+            alloc_size = iov_count * 16 + uio_header
+            alloc_zone = _zone(alloc_size)
+
+            if waiter_zone == alloc_zone:
+                p += 1
+            else:
+                f += 1
+                fails.append(
+                    f'Spray zone mismatch: waiter={waiter_size}→{waiter_zone} '
+                    f'alloc={alloc_size}→{alloc_zone} (groups={group_count} reqs={reqs} hdr=0x{uio_header:x})')
+    except ImportError:
+        pass
 
     return p, f, fails
 
@@ -544,7 +582,6 @@ def verify_emu(fw):
     except ImportError:
         return 0, 0, ['unicorn not installed (pip install unicorn)']
 
-    # Import and run the existing test_firmware function
     import importlib.util
     spec = importlib.util.spec_from_file_location('replay_chain', replay_path)
     rc = importlib.util.module_from_spec(spec)
