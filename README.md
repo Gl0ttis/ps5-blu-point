@@ -75,10 +75,10 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `offsets.py` | Firmware-specific offsets for libSceNet, libSceLibcInternal, libkernel_sys, and kernel (57 versions) |
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
-| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, kexp + elfldr) |
+| `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, elfldr launch) |
 | `tools/verify.py` | Unified offset verification: NID resolution, byte patterns, chain structure, Unicorn emulation |
 | `tools/replay_chain.py` | ROP chain replay in Unicorn with GOT resolution, syscall hooks, and fd tracking |
-| `external/` | Third-party payloads: [kexp](https://github.com/ufm42/kexp), [elfldr](https://github.com/ps5-payload-dev/elfldr), post-escalation shellcode |
+| `external/` | [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader, post-escalation shellcode |
 
 ## Usage
 
@@ -161,12 +161,12 @@ The full exploit completes in a single DHCPv6 exchange:
 4. **ROP Overwrite** — Buffer overwrite arms a delayed timer with `LC_PIVOT`, stack pivot into ROP chain
 5. **TCP Pivot** — ROP opens a TCP listener, accepts a connection, reads the next-stage payload
 6. **KASLR Leak** — Route socket trick leaks a kernel return address
-7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, kexp + elfldr launch
+7. **Relapse** — AIO multi-wait mode-0 UAF, sysctl OID corruption, kernel read/write, privilege escalation, elfldr launch
 
 ## Credits
 
 - Relapse kernel exploit (AIO multi-wait mode-0 UAF) by [ntfargo](https://github.com/ntfargo) and [soniciso1](https://github.com/soniciso1)
-- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools and [kexp](https://github.com/ufm42/kexp) kernel exploit payload by [ufm42](https://github.com/ufm42)
+- [wobkot](https://github.com/ufm42/wobkot) jailbreak tools by [ufm42](https://github.com/ufm42)
 - [elfldr](https://github.com/ps5-payload-dev/elfldr) ELF loader by ps5-payload-dev
 - [Dr.Yenyen](https://github.com/DrYenyen) for domain knowledge and testing
 - [Singh2996](https://github.com/Singh2996) for 7.61 relapse fixes (firmware-aware buffers, proc_aio_info, post_esc patching, gadget lookups)
