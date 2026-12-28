@@ -530,11 +530,11 @@ def derive_N(addr, pref, valid, fw):
 
     n_lo, n_hi = fw['n_range']
     align = fw['n_align']
-    ps, pe = fw['pool_start'], fw['pool_end']
+    ps = fw['pool_start']
+    pe = fw['pool_end']
     std_hdr = fw['buf_hdr']
 
-    # Scan all aligned buf_hdr offsets where fd also lands in the pool.
-    # Prefer buf_hdr >= std_hdr (buffer only moves forward) and closest.
+    # Scan all aligned buf_hdr offsets where both bk and fd land in the pool.
     remainder = bk % align
     candidates = []
     for buf_hdr in range(remainder, pe, align):
