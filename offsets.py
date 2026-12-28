@@ -1512,3 +1512,17 @@ def get_fw(table, version):
         return table[version]
     available = ', '.join(sorted(table.keys(), key=lambda v: [int(x) for x in v.split('.')]))
     raise ValueError(f'No offsets for firmware {version}. Available: {available}')
+
+class Firmware:
+    """All offset tables for a single firmware version."""
+    __slots__ = ('version', 'lc', 'lk', 'sn', 'kernel')
+
+    def __init__(self, version):
+        self.version = version
+        self.lc = get_fw(LC_GADGETS, version)
+        self.lk = get_fw(LK_WRAPPERS, version)
+        self.sn = get_fw(SCENET, version)
+        self.kernel = KERNEL.get(version, {})
+
+    def __repr__(self):
+        return f'Firmware({self.version!r})'
