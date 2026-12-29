@@ -1431,45 +1431,6 @@ class RelapseStageMixin:
                        conn_fd_loc=self.CONN_FD_LOC)
         return r.build(auto_ending=False)
 
-    def stage_done(self, msg='RELAPSE DONE', halt=False):
-        """Send notification + TCP ack, close TCP, then park or exit.
-        halt=False: exit thread cleanly (frees thread back to system).
-        halt=True:  park thread forever (safer if exit crashes)."""
-        r = self._new_rop()
-        self._diag_marker(r, b'S:DONE__')
-        S = self.SCRATCH
-        LOAD = r._lc(r.fw.lc['load_rdi'])
-
-        r.align()
-        m0 = r.pos() + 8
-        r.pop_rdi(0)
-        r.call_n(r.fw.sn['sendnotif'])
-
-        r.pop_rax(0x444F4E45)  # 'DONE'
-        r.pop_rdi(S + 0x1F00); r.store()
-        buf_slot = r.tcp_send(4)
-        r.set(buf_slot, S + 0x1F00)
-
-        r.pop_rdi(self.CONN_FD_LOC)
-        r.qw(LOAD)
-        close_slot = r.pos() + 8
-        r.pop_rdi(0); r.store()
-        r.align()
-        r.set(close_slot, r.addr(r.pos() + 8))
-        r.pop_rdi(0)
-        r.call_lk('close')
-
-        r.repair_net_state()
-
-        if halt:
-            r.halt()
-        else:
-            r.exit_thread()
-
-        msg_off = r.place(msg.encode() + b'\x00')
-        r.set(m0, r.addr(msg_off))
-        return r.build(auto_ending=False)
-
     def stage_diag(self, test_name='ping'):
         print(f'[relapse] Stage: diag ({test_name})')
         r = self._new_rop()
