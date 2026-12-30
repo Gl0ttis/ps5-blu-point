@@ -1,0 +1,4 @@
+[lint]
+# F: pyflakes (undefined names, unused imports, unused variables)
+# E9: runtime errors (syntax errors)
+select = ["F", "E9"]
