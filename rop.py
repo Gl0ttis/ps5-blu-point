@@ -367,7 +367,7 @@ class Rop:
         """Full DHCPv6 cleanup and thread exit.
         Closes TCP pivot fd, zeros net state, exits thread."""
         self.close_fd_indirect(self.conn_fd_loc)
-        self.repair_net_state()
+        # self.repair_net_state()  # disabled: testing if this causes timer thread death
         self.exit_thread()
 
     def exit_thread(self):

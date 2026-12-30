@@ -826,9 +826,8 @@ class RelapseOrchestrator(RelapseStageMixin):
         result_abs_off = 0xB8 + len(cleanup_ids) * 4 + len(valid_aio_fds) * 4
         _phase('send_args')
 
-        # ── Run mega3 (pipe R/W: AIO cleanup + IPv6 + elfldr) ──
+        # ── Run mega3 ──
         print(f'[*] Running mega shellcode (pipe R/W)...')
-        time.sleep(0.05)
         chain = self.stage_call_shellcode(
             sc_base + post_esc_entry_off, ARGS_ADDR,
             result_offset=result_abs_off, result_size=0x28,
