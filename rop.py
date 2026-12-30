@@ -6,6 +6,7 @@ Firmware-aware gadget selection:
   pop_rdx()   — native 5a c3 (6.xx+) or mov rdx,rsi;ret (4.xx–5.xx)
 """
 import struct
+
 from offsets import KERNEL
 
 KERNEL_OFFSETS = KERNEL

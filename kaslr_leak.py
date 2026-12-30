@@ -1,5 +1,5 @@
 """KASLR leak: route socket trick to leak kernel base, then load payload."""
-from rop import Rop, AF_ROUTE, SOCK_RAW, build_rtm_get
+from rop import AF_ROUTE, SOCK_RAW, Rop, build_rtm_get
 
 
 def build_kaslr_leak(N, LC, LK_base, base, conn_fd_addr, payload_dest,

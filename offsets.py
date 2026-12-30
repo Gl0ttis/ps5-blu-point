@@ -1515,7 +1515,7 @@ def get_fw(table, version):
 
 class Firmware:
     """All offset tables for a single firmware version."""
-    __slots__ = ('version', 'lc', 'lk', 'sn', 'kernel')
+    __slots__ = ('kernel', 'lc', 'lk', 'sn', 'version')
 
     def __init__(self, version):
         self.version = version
