@@ -336,7 +336,7 @@ def send_ra():
     _ra_count += 1
     mac = get_mac_address()
 
-    ra = struct.pack('>BBH', 134, 0, 0) + struct.pack('>BBH', 64, 0xC0, 1800)
+    ra = struct.pack('>BBH', 134, 0, 0) + struct.pack('>BBH', 64, 0xC8, 1800)
     ra += struct.pack('>II', 0, 0)
     ra += struct.pack('BB', 3, 4) + struct.pack('BB', 64, 0xC0)
     ra += struct.pack('>II', 7200, 3600) + struct.pack('>I', 0)
@@ -351,7 +351,7 @@ def send_ra():
             )
             pkt = (Ether(dst='33:33:00:00:00:01') /
                    IPv6(dst='ff02::1', hlim=255) /
-                   ICMPv6ND_RA(M=1, O=1, routerlifetime=1800) /
+                   ICMPv6ND_RA(M=1, O=1, prf=1, routerlifetime=1800) /
                    ICMPv6NDOptPrefixInfo(
                        prefixlen=64, L=1, A=1,
                        validlifetime=7200, preferredlifetime=3600,
