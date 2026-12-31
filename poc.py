@@ -314,8 +314,8 @@ def create_socket():
     else:
         s.bind(('::', DHCP6_SERVER_PORT))
         try:
-            s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_RECVPKTINFO, 1)
-        except (OSError, AttributeError):
+            s.setsockopt(socket.SOL_SOCKET, 25, _ifname.encode() + b'\x00')
+        except OSError:
             pass
 
     mreq = socket.inet_pton(socket.AF_INET6, 'ff02::1:2')
