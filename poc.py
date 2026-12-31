@@ -114,6 +114,7 @@ _ifindex = None
 _ifname = None
 _scapy_iface = None
 _scopeid = None   # IPv6 scope ID for socket ops (may differ from _ifindex on Windows)
+RA_DST = 'ff02::1'   # unicast to a single console on a shared LAN to avoid waking other hosts
 
 
 def _resolve_scopeid_windows():
@@ -380,11 +381,11 @@ def send_ra():
             s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_MULTICAST_HOPS, 255)
             s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_UNICAST_HOPS, 255)
             s.setsockopt(socket.SOL_SOCKET, 25, _ifname.encode() + b'\x00')
-            dest = socket.getaddrinfo('ff02::1', None, socket.AF_INET6,
+            dest = socket.getaddrinfo(RA_DST, None, socket.AF_INET6,
                                        socket.SOCK_RAW, 0, 0)[0][4]
             s.sendto(ra, (dest[0], dest[1], dest[2], _scopeid))
             s.close()
-            vprint(f'  [RA#{_ra_count}] Sent {len(ra)}B ICMPv6 RA to ff02::1%{_ifname} '
+            vprint(f'  [RA#{_ra_count}] Sent {len(ra)}B ICMPv6 RA to {RA_DST}%{_ifname} '
                    f'(M=1 O=1 prefix=2001:0d20::/64 mac={":".join(f"{b:02x}" for b in mac)})')
         except PermissionError:
             print('[!] Raw socket denied. Run with sudo.')
