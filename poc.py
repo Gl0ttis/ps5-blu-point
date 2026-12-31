@@ -110,6 +110,16 @@ def extract_iaid(ia_na):
 
 # ─── Platform Abstraction ────────────────────────────────────────
 
+def peer_matches(cid, peer_mac):
+    """True if the ClientID carries the target console's MAC. ClientID = 2-byte
+    hw type + link-layer address; the console (hwtype 0x0003) puts its MAC at
+    offset 4. A LAN DHCPv6 solicitor (DUID-LL layout) does not match."""
+    if not peer_mac:
+        return True
+    want = bytes.fromhex(peer_mac.replace(':', '').replace('-', ''))
+    return cid[4:4 + len(want)] == want
+
+
 _ifindex = None
 _ifname = None
 _scapy_iface = None
