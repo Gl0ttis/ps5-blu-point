@@ -110,10 +110,21 @@ def extract_iaid(ia_na):
 
 # ─── Platform Abstraction ────────────────────────────────────────
 
+def peer_matches(cid, peer_mac):
+    """True if the ClientID carries the target console's MAC. ClientID = 2-byte
+    hw type + link-layer address; the console (hwtype 0x0003) puts its MAC at
+    offset 4. A LAN DHCPv6 solicitor (DUID-LL layout) does not match."""
+    if not peer_mac:
+        return True
+    want = bytes.fromhex(peer_mac.replace(':', '').replace('-', ''))
+    return cid[4:4 + len(want)] == want
+
+
 _ifindex = None
 _ifname = None
 _scapy_iface = None
 _scopeid = None   # IPv6 scope ID for socket ops (may differ from _ifindex on Windows)
+RA_DST = 'ff02::1'   # unicast to a single console on a shared LAN to avoid waking other hosts
 
 
 def _resolve_scopeid_windows():
@@ -353,8 +364,12 @@ def send_ra():
                 IPv6,
                 sendp,
             )
+            # Windows: wire RA_DST into the Scapy path too.  At L2 the frame
+            # still goes to the all-nodes multicast MAC (we don't do neighbor
+            # resolution here), but only the host that owns RA_DST processes
+            # the RA (IPv6 destination check), so other consoles/hosts ignore it.
             pkt = (Ether(dst='33:33:00:00:00:01') /
-                   IPv6(dst='ff02::1', hlim=255) /
+                   IPv6(dst=RA_DST, hlim=255) /
                    ICMPv6ND_RA(M=1, O=1, prf=1, routerlifetime=1800) /
                    ICMPv6NDOptPrefixInfo(
                        prefixlen=64, L=1, A=1,
@@ -363,7 +378,7 @@ def send_ra():
                    ICMPv6NDOptSrcLLAddr(
                        lladdr=':'.join(f'{b:02x}' for b in mac)))
             sendp(pkt, iface=_scapy_iface, verbose=False)
-            vprint(f'  [RA#{_ra_count}] Sent via Scapy to ff02::1 on {_scapy_iface} '
+            vprint(f'  [RA#{_ra_count}] Sent via Scapy to {RA_DST} on {_scapy_iface} '
                    f'(M=1 O=1 prefix=2001:0d20::/64 mac={":".join(f"{b:02x}" for b in mac)})')
         except ImportError:
             print('[!] Scapy not installed — cannot send RA.')
@@ -380,11 +395,11 @@ def send_ra():
             s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_MULTICAST_HOPS, 255)
             s.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_UNICAST_HOPS, 255)
             s.setsockopt(socket.SOL_SOCKET, 25, _ifname.encode() + b'\x00')
-            dest = socket.getaddrinfo('ff02::1', None, socket.AF_INET6,
+            dest = socket.getaddrinfo(RA_DST, None, socket.AF_INET6,
                                        socket.SOCK_RAW, 0, 0)[0][4]
             s.sendto(ra, (dest[0], dest[1], dest[2], _scopeid))
             s.close()
-            vprint(f'  [RA#{_ra_count}] Sent {len(ra)}B ICMPv6 RA to ff02::1%{_ifname} '
+            vprint(f'  [RA#{_ra_count}] Sent {len(ra)}B ICMPv6 RA to {RA_DST}%{_ifname} '
                    f'(M=1 O=1 prefix=2001:0d20::/64 mac={":".join(f"{b:02x}" for b in mac)})')
         except PermissionError:
             print('[!] Raw socket denied. Run with sudo.')
