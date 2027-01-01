@@ -76,6 +76,8 @@ When the PS5 performs "Test Internet Connection" (or boots with networking enabl
 | `rop.py` | ROP chain builder with firmware-aware gadget selection (`set_r8`, `set_args`, `pop_rdx` fallbacks) |
 | `kaslr_leak.py` | KASLR leak payload (route socket trick) |
 | `chains/` | Relapse kernel exploit (AIO multi-wait UAF, sysctl R/W, priv esc, direct elfldr load via JIT ELF parser) |
+| `vm/` | SlopROP VM — ROP bytecode interpreter (fetch-dispatch-execute loop from LC/LK gadgets, no executable memory) |
+| `programs/relapse.py` | Relapse exploit as a VM program (self-contained, runs on PS5 after blob delivery) |
 | `tools/verify.py` | Unified offset verification: NID resolution, byte patterns, chain structure, Unicorn emulation |
 | `tools/replay_chain.py` | ROP chain replay in Unicorn with GOT resolution, syscall hooks, and fd tracking |
 | `external/elfldr/` | [elfldr](https://github.com/Gl0ttis/elfldr) ELF loader source (GPL-3.0, submodule — [fork](https://github.com/Gl0ttis/elfldr) of [ps5-payload-dev/elfldr](https://github.com/ps5-payload-dev/elfldr) with IPv6 + SceRemotePlay changes) |
@@ -145,6 +147,14 @@ sudo python3 exploit.py --iface eth0 --forever --send ps5-mcp.elf --send ftpsrv.
 ```
 
 Then trigger **"Test Internet Connection"** on the PS5. The exploit completes in ~3 seconds from first Solicit.
+
+### VM Payload (experimental)
+
+Runs the relapse exploit as a self-contained VM program. The host delivers a ROP bytecode blob; the PS5 interprets it without further host interaction.
+
+```bash
+sudo python3 exploit.py --iface eth0 --firmware 13.20 --payload vm
+```
 
 ### Payload Delivery (`--send`)
 
