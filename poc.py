@@ -364,8 +364,12 @@ def send_ra():
                 IPv6,
                 sendp,
             )
+            # Windows: wire RA_DST into the Scapy path too.  At L2 the frame
+            # still goes to the all-nodes multicast MAC (we don't do neighbor
+            # resolution here), but only the host that owns RA_DST processes
+            # the RA (IPv6 destination check), so other consoles/hosts ignore it.
             pkt = (Ether(dst='33:33:00:00:00:01') /
-                   IPv6(dst='ff02::1', hlim=255) /
+                   IPv6(dst=RA_DST, hlim=255) /
                    ICMPv6ND_RA(M=1, O=1, prf=1, routerlifetime=1800) /
                    ICMPv6NDOptPrefixInfo(
                        prefixlen=64, L=1, A=1,
@@ -374,7 +378,7 @@ def send_ra():
                    ICMPv6NDOptSrcLLAddr(
                        lladdr=':'.join(f'{b:02x}' for b in mac)))
             sendp(pkt, iface=_scapy_iface, verbose=False)
-            vprint(f'  [RA#{_ra_count}] Sent via Scapy to ff02::1 on {_scapy_iface} '
+            vprint(f'  [RA#{_ra_count}] Sent via Scapy to {RA_DST} on {_scapy_iface} '
                    f'(M=1 O=1 prefix=2001:0d20::/64 mac={":".join(f"{b:02x}" for b in mac)})')
         except ImportError:
             print('[!] Scapy not installed — cannot send RA.')
